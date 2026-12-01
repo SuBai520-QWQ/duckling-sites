@@ -377,7 +377,7 @@
   window.addEventListener('pageshow', (event) => { if (event.persisted) readLocation(); });
   if (fromDisk) {
     window.addEventListener('hashchange', readLocation);
-    for (const link of document.querySelectorAll('a[href="#main"],a[href="#top"]')) {
+    for (const link of document.querySelectorAll('a[href="#main"],a[href="#top"],[data-search-jump]')) {
       link.addEventListener('click', (event) => {
         if (!location.hash.startsWith(diskFilterPrefix) || !isPlainPrimaryClick(event)) return;
         event.preventDefault();
