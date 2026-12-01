@@ -220,6 +220,27 @@
   const form = document.querySelector('.article-search');
   const input = document.querySelector('#article-search');
   const sort = document.querySelector('#article-sort');
+  const orderRadios = [];
+  if (sort.clientWidth && !sort.options[0].getBoundingClientRect().width) {
+    // Some mobile pickers don't lay out <option> boxes in the page.
+    const label = sort.labels[0];
+    label.id = 'order-label';
+    const group = document.createElement('span');
+    group.className = 'order-radios';
+    group.setAttribute('role','radiogroup');
+    group.setAttribute('aria-labelledby',label.id);
+    for (const option of sort.options) {
+      const choice = document.createElement('label');
+      const radio = document.createElement('input');
+      Object.assign(radio,{type:'radio',name:sort.name,value:option.value,id:'order-'+option.value});
+      const text = document.createElement('span');
+      text.textContent = option.text;
+      radio.addEventListener('change', () => { sort.value = radio.value; sort.dispatchEvent(new Event('change')); });
+      choice.append(radio,text); group.append(choice); orderRadios.push(radio);
+    }
+    sort.hidden = true;
+    sort.after(group);
+  }
   const list = document.querySelector('[data-post-list]');
   const cards = [...list.querySelectorAll('[data-post]')];
   const categories = [...document.querySelectorAll('[data-category-filter]')];
@@ -249,6 +270,10 @@
   }
 
   function render({ historyMode = null } = {}) {
+    for (const radio of orderRadios) {
+      radio.checked = radio.value === sort.value;
+      if (radio.checked) document.getElementById('order-label').htmlFor = radio.id;
+    }
     const query = input.value.trim();
     const params = filterParams(selectedCategory, query);
     const filters = params.toString();
