@@ -448,7 +448,7 @@ code { font-family: 'DejaVu Sans Mono',Consolas,'Duckling Sans','Microsoft YaHei
 @media (pointer: fine) { html { overscroll-behavior: none; } }
 @media (forced-colors: active) { .button,.light-switch button[aria-pressed='true'],.category-filters a[aria-current] { border: 1px solid ButtonText; }.category-label::before { background: CanvasText; }.field-cut { forced-color-adjust: none; background-color: var(--paper); } }
 @media print {
-  .mast,.colophon,.skip-link,.breadcrumb,.desktop-toc,.mobile-toc,.related,.article-tags,.code-bar button,.cover-controls { display: none; }
+  .mast,.colophon,.skip-link,.breadcrumb,.desktop-toc,.mobile-toc,.related,.article-tags,.code-bar button,.cover-controls,.archive-tools,.archive-order { display: none; }
   :root,body { color: #000; background: #fff; }.wrap { width: 100%; }.reading-layout { display: block; padding: 1em 0; }.opening .print { max-width: 12rem; }.article-body { font-size: 10.5pt; }.article-body h2 { break-after: avoid; }.code-wrap,.article-body blockquote { break-inside: avoid; }.code-wrap { color: #000; background: #fff; border: 1px solid #777; }
   .code-wrap pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
   .article-body { font-variant-ligatures: none; }

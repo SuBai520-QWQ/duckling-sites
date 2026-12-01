@@ -11153,6 +11153,10 @@ html:not(.js) .form__input:user-invalid:-webkit-autofill:focus{
   #letter .form__grid :is(input.form__input,textarea.form__textarea),
   #letter .form__chips .form__chip-text,
   #letter .form__consent #letter-consent{border-color:FieldText;background:Field}
+  #letter .form__chip-input:checked + .form__chip-text::before{
+    inline-size:.48em;block-size:.8em;border:solid currentColor;border-width:0 2px 2px 0;
+    border-radius:0;background:none;transform:rotate(45deg);
+  }
 }
 
 /* —— 首屏：英文大标题换用编辑感衬线（仅系统字体） —— */
@@ -12380,6 +12384,8 @@ function visiblePlates() {
   return $$('.gallery__item:not(.is-filtered) .gallery__link[data-plate]');
 }
 
+var footerPlates = $$('.colophon a[href^="#plate-"]');
+
 function applyFilter(btn) {
   var gallery = closest(btn, '[data-gallery]');
   if (!gallery) return;
@@ -12395,6 +12401,15 @@ function applyFilter(btn) {
     var hide = value !== 'all' && item.getAttribute('data-note') !== value;
     item.classList.toggle('is-filtered', hide);
     if (!hide) item.classList.add('is-in');
+  });
+  footerPlates.forEach(function (link) {
+    var item = doc.getElementById(link.hash.slice(1));
+    if (!item) return;
+    if (!item.classList.contains('is-filtered')) { link.setAttribute('href', link.hash); return; }
+    var destination = new URL(win.location.href);
+    destination.searchParams.set('filter', item.dataset.note);
+    destination.hash = item.id;
+    link.href = destination.href;
   });
 }
 

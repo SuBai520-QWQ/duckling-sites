@@ -221,8 +221,8 @@
   const input = document.querySelector('#article-search');
   const sort = document.querySelector('#article-sort');
   const orderRadios = [];
-  if (sort.clientWidth && !sort.options[0].getBoundingClientRect().width) {
-    // Some mobile pickers don't lay out <option> boxes in the page.
+  const [firstOrder, lastOrder] = [...sort.options].map(option => option.getBoundingClientRect());
+  if (sort.clientWidth && (!firstOrder.width || !lastOrder.width || Math.abs(firstOrder.top - lastOrder.top) > 1 || lastOrder.left < firstOrder.right - 1)) {
     const label = sort.labels[0];
     label.id = 'order-label';
     const group = document.createElement('span');
@@ -234,7 +234,9 @@
       const radio = document.createElement('input');
       Object.assign(radio,{type:'radio',name:sort.name,value:option.value,id:'order-'+option.value});
       const text = document.createElement('span');
+      text.id = radio.id+'-label';
       text.textContent = option.text;
+      radio.setAttribute('aria-labelledby',text.id);
       radio.addEventListener('change', () => { sort.value = radio.value; sort.dispatchEvent(new Event('change')); });
       choice.append(radio,text); group.append(choice); orderRadios.push(radio);
     }
