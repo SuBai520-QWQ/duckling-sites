@@ -197,15 +197,22 @@ time,.fineprint,.catalog-range,.category-filters small,.waterways a>span:last-ch
 .category-filters small { font-size: .75rem; }
 .category-filters a:hover,.category-filters a[aria-current] { color: var(--cat,var(--green)); text-decoration: underline; }
 .category-filters a[aria-current] { font-weight: 700; text-decoration-thickness: 2px; }
-.article-search { display: flex; align-items: center; gap: .5rem; margin-left: auto; padding-left: .75rem; max-width: 100%; background: #fafaf2; border: 1px solid var(--field-edge); border-radius: 2px; }
-.article-search:focus-within { box-shadow: 0 0 0 1px var(--green); }
-.article-search input { width: 13rem; min-width: 0; min-height: 44px; border: 0; background: transparent; font-size: 1rem; }
-.article-search input::placeholder { color: var(--muted); }
-.article-search button { flex: none; width: 44px; min-height: 44px; display: grid; place-items: center; }
+.article-search { display: grid; grid-template-columns: 2.65rem minmax(0,1fr) max(44px,3rem); align-items: center; width: 20rem; min-width: 0; max-width: 100%; margin-inline-start: auto; }
+.article-search input { grid-area: 1 / 1 / 2 / -1; appearance: none; width: 100%; min-width: 0; min-height: max(48px,3rem); margin: 0; padding: .4rem max(48px,3.25rem) .4rem 2.65rem; border: 1px solid var(--field-edge); border-radius: 2px; background: var(--paper); color: var(--ink); caret-color: var(--green); font-size: 1rem; line-height: 1.5; }
+.article-search > .icon { grid-area: 1 / 1; z-index: 1; justify-self: center; width: 1.05rem; color: var(--green); pointer-events: none; }
+.article-search input::placeholder { color: var(--muted); opacity: 1; }
+.article-search button { grid-area: 1 / 3; position: relative; display: grid; place-items: center; min-height: 44px; margin-inline-end: 2px; color: var(--green); }
+.article-search button::before { content: ''; position: absolute; inset-inline-start: 0; height: 1.15rem; border-inline-start: 1px solid var(--soft-line); }
+.article-search :is(input, button):focus-visible,.archive-summary select:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.article-search button:active { background: var(--pond); }
 .article-search button:hover,.code-bar button:hover { background: var(--pond); color: var(--green); }
 .archive-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-block: .6rem; color: var(--muted); font-size: .8125rem; }
-.archive-summary p { overflow-wrap: anywhere; min-width: 0; flex: 1 1 10rem; }
-.archive-summary select { min-height: 44px; border: 0; border-bottom: 1px solid var(--field-edge); color: var(--ink); background: var(--paper); font-size: 1rem; }
+.archive-summary p { overflow-wrap: anywhere; min-width: 0; flex: 1 1 5rem; }
+.archive-order { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; max-width: 100%; margin-inline-start: auto; }
+.archive-order select { appearance: none; width: 10.5rem; max-width: 100%; height: max(46px,2.9rem); padding: 0; border: 1px solid var(--field-edge); border-radius: 2px; background: var(--paper); color: var(--muted); font-size: .875rem; }
+.archive-order option { display: inline-flex; vertical-align: top; width: 50%; height: 100%; min-height: 44px; justify-content: center; align-items: center; padding: 0; cursor: pointer; }
+.archive-order option:checked { color: var(--green); background: var(--pond); font-weight: 700; text-decoration: underline; text-decoration-color: var(--seal); text-underline-offset: .3em; }
+@media (hover: hover) { .archive-order option:not(:checked):hover { color: var(--green); background: var(--wash); } }
 .catalog-entry { grid-template-columns: 11.5rem minmax(0,1fr) 2rem; align-items: center; gap: 1.7rem; padding-block: 1rem; }
 .catalog-cut { min-width: 0; display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); align-items: center; gap: .65rem; }
 .catalog-cut .field-cut { width: 100%; }
@@ -335,7 +342,7 @@ code { font-family: 'DejaVu Sans Mono',Consolas,'Duckling Sans','Microsoft YaHei
   .catalog-entry { grid-template-columns: 9rem minmax(0,1fr) 1.1rem; gap: 1rem; }
   .opening { gap: 1.8rem; }.opening h1 { font-size: 2.6rem; }
   .related-grid .side .selection-link { grid-template-columns: 1fr; }.related-grid .impression img { aspect-ratio: 2.1; }
-  .archive-tools { align-items: stretch; }.article-search { flex: 1 1 14rem; }.article-search input { flex: 1; }
+  .archive-tools { align-items: stretch; }.article-search { flex: 1 1 14rem; }
 }
 @media (min-width: 761px) and (max-width: 900px) {
   .cover-deck { color: light-dark(#172022,var(--night-type)); }
