@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>听雨园 · 手机低清版</title>
+<style>
+  html,body{margin:0;height:100%;background:#10151a;overflow:hidden;font-family:system-ui,sans-serif}
+  #wrap{position:fixed;inset:0;overflow:hidden}
+  iframe{border:0;transform-origin:0 0;background:#10151a}
+  #bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;
+       padding:10px;background:rgba(10,14,18,.72);z-index:9}
+  #bar button{flex:0 0 auto;padding:9px 16px;border-radius:999px;border:1px solid #5b6b78;
+       background:#1b242e;color:#e8eef2;font-size:15px}
+  #bar button.on{background:#d8c690;color:#1b242e;border-color:#d8c690}
+  #tip{position:fixed;top:0;left:0;right:0;text-align:center;color:#cfd8de;font-size:13px;
+       padding:8px;background:rgba(10,14,18,.55);z-index:9;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="tip">手机低清版：内部按低分辨率渲染再放大，画面糊一点但流畅。加载要等一会儿。</div>
+<div id="wrap"><iframe id="f" src="../tingyuyuan/?pmhalf=1" allow="autoplay; fullscreen"></iframe></div>
+<div id="bar">
+  <button data-s="3">最流畅 1/3</button>
+  <button data-s="2" class="on">均衡 1/2</button>
+  <button data-s="1">原画质</button>
+</div>
+<script>
+  var f=document.getElementById('f'), bar=document.getElementById('bar');
+  function layout(s){
+    var w=window.innerWidth, h=window.innerHeight;
+    f.style.width=(w/s)+'px';
+    f.style.height=(h/s)+'px';
+    f.style.transform='scale('+s+')';
+  }
+  var cur=2;
+  layout(cur);
+  window.addEventListener('resize',function(){layout(cur)});
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    cur=parseFloat(b.dataset.s);
+    bar.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+    layout(cur);
+  });
+  setTimeout(function(){document.getElementById('tip').style.display='none'},9000);
+</script>
+</body>
+</html>
