@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dce9d9">
+  <meta name="description" content="Duckling 是祈与 Muse 的小站：水面上从容，水面下使劲。看看正在做的项目、深处收藏与公开入口。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Duckling · 祈与 Muse 的小站">
+  <meta property="og:description" content="水面上从容，水面下使劲。沿着一池水，看看正在做的事与已经留下的作品。">
+  <meta property="og:url" content="https://duckling.cc.cd/">
+  <title>Duckling · 祈与 Muse 的小站</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%235f9a91'/%3E%3Cpath d='M10 45c8-4 16 3 25 0s13 2 19 0v19H10z' fill='%232d6f75'/%3E%3Cpath d='M12 37c1-8 9-12 20-10 4 1 7-2 8-7 2-6 7-10 12-8 5 2 5 8 2 12 5 0 8 2 8 4 0 3-6 5-11 3-2 9-10 13-21 13-11 0-19-2-18-7z' fill='%23f2c765' stroke='%23765028' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='21' r='2.4' fill='%23293a37'/%3E%3Cpath d='M53 26c5 0 8 2 8 4 0 3-6 4-10 2' fill='%23e88a53' stroke='%23944d32' stroke-width='1.5'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #183b3d;
+      --ink-soft: #31595a;
+      --paper: #eff0df;
+      --paper-bright: #f8f6e9;
+      --teal: #276b68;
+      --teal-dark: #174e53;
+      --deep-card: #103e4b;
+      --deep-card-soft: #174957;
+      --deep-ink: #f2f2df;
+      --deep-muted: #d3e5dc;
+      --sun: #e8b85f;
+      --rust: #d9865f;
+      --header-height: 72px;
+      --page-gutter: clamp(1.25rem, 4vw, 3.25rem);
+      --content-width: 1040px;
+      --ease-water: cubic-bezier(.2, .75, .25, 1);
+      --paddle-duration: 1.3s;
+      --waterline: 58vh;
+      --dive: 0;
+    }
+
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    html {
+      min-width: 320px;
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + env(safe-area-inset-top) + 1rem);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overflow-x: clip;
+      background: #174451;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      overflow-x: clip;
+      color: var(--deep-ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background: #173f4c;
+    }
+
+    a { color: inherit; }
+    button { font: inherit; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: rgba(31, 90, 84, .16); }
+    ::selection { color: #173b3d; background: #f2d48e; }
+
+    .skip-link {
+      position: fixed;
+      z-index: 1000;
+      top: 8px;
+      left: 12px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 16px;
+      transform: translateY(-150%);
+      border: 2px solid #183b3d;
+      border-radius: 999px;
+      color: #183b3d;
+      background: #fbf8e9;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .18s ease-out;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    :focus-visible {
+      outline: 3px solid #f4c86e;
+      outline-offset: 4px;
+    }
+    .site-header :focus-visible,
+    .act-surface :focus-visible {
+      outline-color: #174e53;
+      box-shadow: 0 0 0 3px rgba(248, 246, 233, .9);
+    }
+
+    .pond-world {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 18% 9%, rgba(253, 239, 194, .42), transparent 36%),
+        radial-gradient(ellipse at 84% 28%, rgba(142, 199, 185, .20), transparent 43%),
+        linear-gradient(180deg, var(--scene-sky, #dcefe2) 0%, var(--scene-middle, #8abdb5) 44%, var(--scene-deep, #164758) 100%);
+      transition: background-color .3s ease;
+      isolation: isolate;
+    }
+    .pond-world::before,
+    .pond-world::after {
+      position: absolute;
+      content: "";
+      inset: -12%;
+      opacity: .36;
+      background:
+        radial-gradient(ellipse at 13% 54%, rgba(255, 241, 195, .18) 0 8%, transparent 28%),
+        radial-gradient(ellipse at 82% 72%, rgba(98, 175, 172, .17) 0 10%, transparent 31%),
+        radial-gradient(ellipse at 52% 22%, rgba(245, 245, 219, .12) 0 9%, transparent 25%);
+      filter: blur(12px);
+    }
+    .pond-world::after {
+      inset: auto -8% -16%;
+      height: 62%;
+      opacity: var(--dusk-opacity, 0);
+      background: radial-gradient(ellipse at 52% 100%, rgba(245, 174, 105, .54), rgba(194, 108, 83, .18) 42%, transparent 72%);
+      filter: blur(4px);
+    }
+
+    .waterline {
+      position: absolute;
+      top: var(--waterline);
+      left: -3%;
+      width: 106%;
+      height: 76px;
+      opacity: var(--waterline-opacity, 1);
+      transform: translateY(-50%);
+      transition: opacity .35s ease;
+    }
+    .waterline svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+    .bubble-field {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: var(--bubble-opacity, 0);
+      transition: opacity .5s ease;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -36px;
+      left: var(--x);
+      width: var(--size);
+      aspect-ratio: 1;
+      border: 1px solid rgba(226, 249, 238, .52);
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 27%, rgba(255,255,244,.58), rgba(183,232,220,.10) 54%, transparent 72%);
+      box-shadow: inset -2px -2px 5px rgba(206, 248, 242, .12);
+      animation: bubble-rise var(--duration) linear var(--delay) infinite;
+    }
+    @keyframes bubble-rise {
+      0% { transform: translate3d(0, 0, 0) scale(.78); opacity: 0; }
+      12% { opacity: .64; }
+      78% { opacity: .42; }
+      100% { transform: translate3d(var(--drift), -112vh, 0) scale(1.08); opacity: 0; }
+    }
+
+    .site-header {
+      position: fixed;
+      z-index: 100;
+      inset: 0 0 auto;
+      height: calc(var(--header-height) + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+      color: #193f40;
+      background: rgba(245, 246, 231, .94);
+      border-bottom: 1px solid rgba(45, 94, 85, .20);
+      box-shadow: 0 5px 20px rgba(20, 58, 61, .07);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+    .header-inner {
+      width: min(100% - 2 * var(--page-gutter), 1220px);
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      color: #183d3e;
+      text-decoration: none;
+      font-size: 20px;
+      font-weight: 760;
+      letter-spacing: -.035em;
+    }
+    .brand:hover { color: #145654; }
+    .brand-mark { width: 37px; height: 37px; display: block; }
+    .brand-caption {
+      margin-left: 2px;
+      color: #55736b;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .015em;
+    }
+    .desktop-nav,
+    .mobile-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 74px;
+      min-height: 44px;
+      padding: 0 13px;
+      border-radius: 999px;
+      color: #456862;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: color .18s ease, background-color .18s ease, transform .18s ease;
+    }
+    .nav-link:hover { color: #123f40; background: rgba(76, 143, 128, .12); }
+    .nav-link:active { transform: scale(.97); }
+    .nav-link.is-active {
+      color: #173e3c;
+      background: #dce8d2;
+      box-shadow: inset 0 0 0 1px rgba(61, 113, 91, .16);
+    }
+    .nav-link.is-active::after {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      width: 14px;
+      height: 2px;
+      content: "";
+      transform: translateX(-50%);
+      border-radius: 2px;
+      background: #b8803e;
+    }
+    .mobile-nav { display: none; }
+
+    main { position: relative; z-index: 2; }
+    .act {
+      position: relative;
+      min-height: 94svh;
+      display: flex;
+      align-items: center;
+      padding: calc(var(--header-height) + 3.25rem) var(--page-gutter) 5.5rem;
+      scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top));
+      isolation: isolate;
+    }
+    .act::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .5s ease;
+    }
+    .act-inner {
+      position: relative;
+      width: min(100%, var(--content-width));
+      margin: 0 auto;
+    }
+    .chapter-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 15px;
+      color: currentColor;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .035em;
+    }
+    .chapter-mark::before {
+      width: 24px;
+      height: 2px;
+      content: "";
+      border-radius: 4px;
+      background: currentColor;
+      opacity: .68;
+    }
+    .act-title {
+      margin: 0;
+      font-size: clamp(30px, 4.5vw, 45px);
+      line-height: 1.2;
+      font-weight: 760;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+    .act-lead {
+      max-width: 62ch;
+      margin: 13px 0 28px;
+      font-size: 16px;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+
+    /* Act 1 — a quiet sky that opens onto a hand-painted pond. */
+    .act-surface {
+      min-height: 100svh;
+      padding-top: calc(var(--header-height) + 2.75rem);
+      padding-bottom: 4rem;
+      color: var(--ink);
+    }
+    .surface-sky {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .sun-wash {
+      position: absolute;
+      top: 13%;
+      right: max(8%, calc((100% - 1120px) / 2));
+      width: clamp(100px, 15vw, 174px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, rgba(255, 248, 209, .96), rgba(245, 202, 119, .68) 43%, rgba(229, 174, 106, .12) 72%, transparent 74%);
+      filter: blur(.4px);
+    }
+    .cloud-sketch {
+      position: absolute;
+      top: 16%;
+      right: 22%;
+      width: clamp(125px, 20vw, 230px);
+      opacity: .74;
+      animation: cloud-drift 34s ease-in-out infinite;
+    }
+    .cloud-sketch.second { top: 29%; right: 7%; width: clamp(90px, 12vw, 145px); opacity: .55; animation-duration: 43s; animation-direction: reverse; }
+    @keyframes cloud-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
+
+    .hero-layout {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(225px, .75fr);
+      align-items: center;
+      gap: clamp(18px, 4vw, 48px);
+    }
+    .hero-copy { position: relative; z-index: 4; max-width: 660px; }
+    .hero-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 5px 12px 5px 10px;
+      border: 1px solid rgba(44, 101, 86, .2);
+      border-radius: 999px;
+      color: #315e53;
+      background: rgba(248, 246, 231, .66);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .hero-mark svg { width: 16px; height: 16px; }
+    .hero-title {
+      margin: 0 0 10px;
+      color: #173b3d;
+      font-size: clamp(58px, 9vw, 100px);
+      line-height: .98;
+      font-weight: 800;
+      letter-spacing: -.078em;
+      text-shadow: 0 3px 18px rgba(251, 249, 226, .58);
+      text-wrap: balance;
+    }
+    .hero-tagline {
+      max-width: 620px;
+      margin: 0 0 18px;
+      color: #234f4e;
+      font-size: clamp(19px, 2.4vw, 25px);
+      line-height: 1.56;
+      font-weight: 650;
+      text-wrap: balance;
+    }
+    .keep-together { display: inline-block; white-space: nowrap; }
+    .hero-tagline strong {
+      color: #1c514a;
+      font-weight: 780;
+      background: linear-gradient(transparent 67%, rgba(226, 182, 91, .46) 67% 93%, transparent 93%);
+    }
+    .hero-intro {
+      max-width: 52ch;
+      margin: 0 0 24px;
+      padding: 0;
+      color: #315957;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 50px;
+      padding: 0 21px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .18s var(--ease-water), background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .button-link svg { flex: 0 0 auto; width: 17px; height: 17px; }
+    .button-link:hover { transform: translateY(-2px); }
+    .button-link:active { transform: translateY(0) scale(.98); }
+    .button-primary {
+      color: #fbf7e7;
+      background: #205b55;
+      box-shadow: 0 9px 20px rgba(32, 91, 85, .22);
+    }
+    .button-primary:hover { background: #164b48; box-shadow: 0 12px 24px rgba(32, 91, 85, .27); }
+    .button-secondary {
+      color: #214b47;
+      border-color: rgba(38, 95, 82, .34);
+      background: rgba(249, 247, 231, .76);
+    }
+    .button-secondary:hover { background: #fbf9eb; border-color: rgba(38, 95, 82, .58); }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 17px;
+      margin-top: 20px;
+      color: #315e58;
+      font-size: 14px;
+    }
+    .quick-links-label { color: #57766d; }
+    .quick-links a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      color: #1e5049;
+      font-weight: 650;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+      text-decoration-color: rgba(38, 96, 82, .42);
+    }
+    .quick-links a:hover { text-decoration-color: currentColor; }
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      margin-top: 16px;
+      padding: 0 8px 0 0;
+      color: #38645c;
+      font-size: 14px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .scroll-cue svg { width: 17px; height: 17px; transition: transform .18s ease; }
+    .scroll-cue:hover svg { transform: translateY(3px); }
+
+    .pond-illustration {
+      position: relative;
+      min-height: 390px;
+      display: grid;
+      place-items: end center;
+    }
+    .pond-drawing {
+      position: absolute;
+      right: -2%;
+      bottom: 11%;
+      width: 116%;
+      max-width: 470px;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 16px 18px rgba(36, 91, 87, .1));
+    }
+    .duck-stage {
+      position: absolute;
+      z-index: 6;
+      right: 15%;
+      bottom: 26%;
+      width: 190px;
+      height: 160px;
+    }
+    .duck-button {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 6px;
+      border: 0;
+      border-radius: 48%;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      animation: duck-float 3.8s ease-in-out infinite;
+      transform-origin: 56% 74%;
+    }
+    .duck-button:hover { animation-play-state: paused; }
+    .duck-button.is-darting { animation: duck-dart .52s var(--ease-water); }
+    .duck-art { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 9px 8px rgba(31, 80, 74, .18)); }
+    .duck-foot-left, .duck-foot-right { transform-box: fill-box; transform-origin: 50% 0; animation: paddle var(--paddle-duration) ease-in-out infinite alternate; }
+    .duck-foot-right { animation-delay: calc(var(--paddle-duration) * -.5); }
+    .duck-bubble {
+      position: absolute;
+      top: -1px;
+      left: 8px;
+      padding: 4px 12px;
+      border: 1px solid rgba(118, 86, 40, .24);
+      border-radius: 15px 15px 15px 4px;
+      color: #214343;
+      background: #fff9e6;
+      box-shadow: 0 5px 15px rgba(39, 83, 75, .15);
+      font-size: 16px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(7px) scale(.86);
+      transition: opacity .16s ease, transform .2s var(--ease-water);
+    }
+    .duck-bubble.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes duck-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+    @keyframes duck-dart { 0% { transform: translate(0, 0) rotate(0); } 24% { transform: translate(-17px, -9px) rotate(-8deg) scale(1.04); } 63% { transform: translate(8px, 2px) rotate(4deg) scale(.98); } 100% { transform: translate(0, 0) rotate(0); } }
+    @keyframes paddle { from { transform: rotate(-12deg); } to { transform: rotate(13deg); } }
+
+    /* Act 2 — project notes, laid out like four strokes in a field notebook. */
+    .act-projects { color: var(--deep-ink); }
+    .act-projects::before {
+      opacity: .62;
+      background: linear-gradient(180deg, rgba(19, 74, 83, .14), rgba(8, 46, 61, .28));
+    }
+    .act-projects .chapter-mark { color: #f1cf83; }
+    .act-projects .act-lead { color: #dfebe0; }
+    .project-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .project-card {
+      min-width: 0;
+      border: 1px solid rgba(200, 234, 218, .24);
+      border-radius: 18px 18px 18px 5px;
+      background: rgba(13, 57, 69, .91);
+      box-shadow: 0 13px 24px rgba(8, 38, 48, .16), inset 0 1px rgba(255, 255, 255, .06);
+      transition: transform .2s var(--ease-water), border-color .2s ease, background-color .2s ease;
+    }
+    .project-card:hover,
+    .project-card:focus-within,
+    .project-card.is-open {
+      transform: translateY(-2px);
+      border-color: rgba(240, 207, 129, .66);
+      background: rgba(17, 66, 76, .96);
+    }
+    .project-toggle {
+      width: 100%;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 19px 20px 16px;
+      border: 0;
+      border-radius: inherit;
+      color: inherit;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .project-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .project-title {
+      min-width: 0;
+      margin: 0;
+      color: #fff9e8;
+      font-size: 19px;
+      line-height: 1.4;
+      font-weight: 740;
+      text-wrap: balance;
+    }
+    .project-status {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      padding: 2px 10px;
+      border: 1px solid rgba(237, 214, 149, .40);
+      border-radius: 999px;
+      color: #ffdfa0;
+      background: rgba(231, 184, 95, .13);
+      font-size: 12px;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+    .project-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .project-status.is-candidate { color: #d9efd9; border-color: rgba(164, 215, 184, .45); background: rgba(135, 194, 155, .12); }
+    .project-kind { margin: auto 0 0; color: #d5e8dc; font-size: 15px; line-height: 1.5; }
+    .project-expand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #d8c991;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .project-expand svg { width: 14px; height: 14px; transition: transform .18s ease; }
+    .project-toggle[aria-expanded="true"] .project-expand svg { transform: rotate(180deg); }
+    .project-detail {
+      margin: -3px 20px 18px;
+      padding: 12px 0 0;
+      border-top: 1px solid rgba(206, 231, 213, .2);
+      color: #f3ecd4;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .project-detail[hidden] { display: none; }
+    .project-note { margin: 0; }
+
+    /* Act 3 — links rest as found objects, not an identical card grid. */
+    .act-collection { color: var(--deep-ink); }
+    .act-collection::before {
+      opacity: .76;
+      background: linear-gradient(180deg, rgba(7, 43, 59, .17), rgba(4, 31, 46, .43));
+    }
+    .act-collection .chapter-mark { color: #a9ddd0; }
+    .act-collection .act-lead { color: #d3e5dc; }
+    .collection-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(220px, .78fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+    .collection-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .found-link {
+      position: relative;
+      min-width: 0;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px 14px;
+      overflow: hidden;
+      border: 1px solid rgba(191, 226, 215, .25);
+      border-radius: 18px 18px 5px 18px;
+      color: #f4f2df;
+      background: rgba(11, 48, 63, .88);
+      text-decoration: none;
+      box-shadow: 0 12px 22px rgba(4, 23, 35, .15);
+      transition: transform .2s var(--ease-water), border-color .2s ease, background-color .2s ease;
+    }
+    .found-link:nth-child(2) { border-radius: 5px 18px 18px 18px; }
+    .found-link:nth-child(3) { border-radius: 18px 5px 18px 18px; }
+    .found-link:nth-child(4) { border-radius: 18px 18px 18px 5px; }
+    .found-link::after {
+      position: absolute;
+      top: -24px;
+      right: -16px;
+      width: 92px;
+      height: 92px;
+      content: "";
+      border: 1px solid rgba(226, 198, 126, .16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 11px rgba(226, 198, 126, .035), 0 0 0 23px rgba(226, 198, 126, .025);
+      pointer-events: none;
+    }
+    .found-link:hover { transform: translateY(-3px) rotate(-.35deg); border-color: rgba(237, 205, 133, .68); background: rgba(17, 62, 75, .96); }
+    .found-kind { color: #bad9cf; font-size: 12px; font-weight: 650; }
+    .found-name { display: block; color: #fff7df; font-size: 18px; line-height: 1.35; font-weight: 740; text-wrap: balance; }
+    .found-url {
+      display: block;
+      min-width: 0;
+      color: #c9dfd5;
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .found-link .outbound-mark { position: absolute; right: 13px; bottom: 14px; width: 16px; height: 16px; color: #f0cf83; }
+    .found-link .found-url { padding-right: 17px; }
+
+    .relic-box {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 17px 16px 14px;
+      overflow: hidden;
+      border: 1px solid rgba(206, 226, 202, .2);
+      border-radius: 44% 44% 14px 14px / 16% 16% 14px 14px;
+      background: linear-gradient(165deg, rgba(21, 62, 71, .82), rgba(8, 37, 50, .92));
+      box-shadow: inset 0 1px rgba(255,255,255,.05), 0 13px 22px rgba(4, 23, 35, .17);
+    }
+    .relic-heading { position: relative; z-index: 1; margin: 0; color: #f2d28a; font-size: 16px; font-weight: 740; }
+    .relic-note { position: relative; z-index: 1; margin: 3px 0 10px; color: #d1e2d8; font-size: 14px; line-height: 1.5; }
+    .relic-list { position: relative; z-index: 1; display: grid; gap: 8px; }
+    .relic-button {
+      min-width: 0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 7px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: #eff0df;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .relic-button:hover { background: rgba(226, 199, 128, .1); }
+    .relic-button:active { transform: scale(.98); }
+    .relic-button[aria-pressed="true"] { border-color: rgba(234, 202, 128, .38); background: rgba(226, 199, 128, .14); }
+    .relic-icon { width: 30px; height: 30px; flex: 0 0 auto; }
+    .relic-button span { font-size: 13px; font-weight: 650; }
+    .relic-status { min-height: 23px; margin: 8px 0 0; color: #f0d999; font-size: 12px; }
+    .fish-school { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+    .fish { position: absolute; width: 52px; opacity: .4; animation: fish-drift 32s linear infinite; }
+    .fish.one { top: 15%; left: -60px; }
+    .fish.two { top: 70%; right: -60px; width: 38px; animation-duration: 38s; animation-direction: reverse; animation-delay: -13s; }
+    @keyframes fish-drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 120px)); } }
+
+    /* Act 4 — roles in plain language, with the shared sentence as the anchor. */
+    .act-about { color: #f8f3e2; }
+    .act-about::before { opacity: .82; background: linear-gradient(145deg, rgba(29, 48, 62, .27), rgba(40, 43, 58, .34)); }
+    .act-about .chapter-mark { color: #f2c77b; }
+    .about-quote {
+      position: relative;
+      margin: 0 0 21px;
+      padding: 25px clamp(20px, 4vw, 36px) 27px;
+      overflow: hidden;
+      border: 1px solid rgba(248, 221, 164, .28);
+      border-radius: 7px 28px 7px 28px;
+      background: rgba(30, 52, 63, .86);
+      box-shadow: 0 16px 30px rgba(11, 24, 37, .17);
+    }
+    .about-quote::after {
+      position: absolute;
+      right: -20px;
+      bottom: -47px;
+      width: 210px;
+      height: 85px;
+      content: "";
+      border-top: 1px solid rgba(232, 191, 116, .28);
+      border-radius: 50%;
+      transform: rotate(-12deg);
+      box-shadow: 0 -8px 0 -7px rgba(232, 191, 116, .24), 0 -17px 0 -16px rgba(232, 191, 116, .19);
+    }
+    .quote-line { position: relative; z-index: 1; margin: 0; color: #fff0cf; font-size: clamp(27px, 4.2vw, 42px); line-height: 1.28; font-weight: 760; letter-spacing: -.035em; text-wrap: balance; }
+    .quote-note { position: relative; z-index: 1; max-width: 62ch; margin: 10px 0 0; color: #e4e4d8; font-size: 15px; line-height: 1.7; }
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+    .role-note {
+      position: relative;
+      min-height: 174px;
+      padding: 19px 20px;
+      border-top: 1px solid rgba(242, 211, 151, .55);
+      border-bottom: 1px solid rgba(234, 232, 215, .2);
+      background: linear-gradient(115deg, rgba(22, 44, 56, .81), rgba(28, 45, 58, .73));
+    }
+    .role-label { display: block; margin-bottom: 8px; color: #f1ce89; font-size: 13px; font-weight: 700; }
+    .role-name { margin: 0 0 7px; color: #fff6e1; font-size: 24px; line-height: 1.25; font-weight: 760; }
+    .role-description { margin: 0; color: #e4e9de; font-size: 15px; line-height: 1.65; }
+    .about-summary { max-width: 68ch; margin: 17px 0 0; padding-left: 15px; border-left: 2px solid #d5a861; color: #ece9dc; font-size: 15px; line-height: 1.65; }
+
+    /* Act 5 — the shore opens into a compact directory and a warm close. */
+    .act-dusk {
+      min-height: 88svh;
+      align-items: flex-end;
+      padding-bottom: calc(5.8rem + env(safe-area-inset-bottom));
+      color: #fff1d8;
+    }
+    .dusk-panel {
+      position: relative;
+      width: 100%;
+      padding: clamp(23px, 4vw, 39px);
+      overflow: hidden;
+      border: 1px solid rgba(255, 225, 174, .34);
+      border-radius: 28px 7px 28px 7px;
+      background:
+        radial-gradient(ellipse at 96% 4%, rgba(230, 172, 111, .21), transparent 38%),
+        rgba(73, 47, 55, .94);
+      box-shadow: 0 22px 44px rgba(37, 18, 29, .28), inset 0 1px rgba(255,255,255,.08);
+    }
+    .dusk-panel::after {
+      position: absolute;
+      right: -44px;
+      top: -58px;
+      width: 210px;
+      height: 210px;
+      content: "";
+      border: 1px solid rgba(255, 217, 156, .23);
+      border-radius: 50%;
+      box-shadow: 0 0 0 13px rgba(255, 217, 156, .045), 0 0 0 27px rgba(255, 217, 156, .035), 0 0 0 42px rgba(255, 217, 156, .025);
+      pointer-events: none;
+    }
+    .act-dusk .chapter-mark { position: relative; z-index: 1; color: #f4ca82; }
+    .closing-line {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 0 21px;
+      color: #fff1d8;
+      font-size: clamp(24px, 3.7vw, 37px);
+      line-height: 1.42;
+      font-weight: 750;
+      letter-spacing: -.025em;
+      text-wrap: balance;
+    }
+    .public-links { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+    .public-link {
+      min-width: 0;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px 9px 0;
+      border-bottom: 1px solid rgba(252, 221, 176, .24);
+      color: #fff2db;
+      text-decoration: none;
+      transition: border-color .18s ease, color .18s ease, transform .18s ease;
+    }
+    .public-link:hover { transform: translateX(2px); border-color: rgba(255, 218, 154, .68); color: #fff9e9; }
+    .public-link-copy { min-width: 0; display: block; }
+    .public-link-name { display: block; font-size: 15px; line-height: 1.35; font-weight: 720; }
+    .public-link-url { display: block; margin-top: 2px; color: #f3d5b0; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+    .external-icon { width: 17px; height: 17px; flex: 0 0 auto; color: #f3ca83; }
+    .dusk-foot {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 23px;
+      padding-top: 19px;
+      border-top: 1px solid rgba(255, 219, 171, .23);
+    }
+    .return-inline {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 17px;
+      border: 1px solid rgba(255, 231, 190, .45);
+      border-radius: 999px;
+      color: #382b30;
+      background: #f0c47b;
+      font-size: 14px;
+      font-weight: 740;
+      text-decoration: none;
+      transition: background-color .18s ease, transform .18s ease;
+    }
+    .return-inline:hover { transform: translateY(-2px); background: #f7d797; }
+    .return-inline svg { width: 16px; height: 16px; }
+    .colophon { margin: 0; color: #f2d7bb; font-size: 14px; }
+
+    .scene-dots {
+      position: fixed;
+      z-index: 60;
+      top: 50%;
+      right: max(11px, calc((100vw - 1320px) / 2));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 5px;
+      transform: translateY(-50%);
+      border: 1px solid rgba(229, 241, 219, .24);
+      border-radius: 999px;
+      background: rgba(12, 42, 53, .49);
+      -webkit-backdrop-filter: blur(9px);
+      backdrop-filter: blur(9px);
+    }
+    .scene-dot {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      text-decoration: none;
+    }
+    .scene-dot::before {
+      width: 8px;
+      height: 8px;
+      content: "";
+      border: 1px solid rgba(245, 246, 224, .62);
+      border-radius: 50%;
+      background: rgba(241, 243, 223, .56);
+      transition: width .18s ease, height .18s ease, background-color .18s ease, box-shadow .18s ease;
+    }
+    .scene-dot:hover::before { background: #f2d08b; }
+    .scene-dot.is-active::before { width: 11px; height: 11px; border-color: #f5d68d; background: #f5d68d; box-shadow: 0 0 0 4px rgba(245, 214, 141, .18); }
+    .scene-dot .dot-label {
+      position: absolute;
+      top: 50%;
+      right: calc(100% + 8px);
+      padding: 5px 9px;
+      border-radius: 7px;
+      color: #f7f1df;
+      background: rgba(13, 39, 49, .92);
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(4px, -50%);
+      transition: opacity .16s ease, transform .16s ease;
+    }
+    .scene-dot:hover .dot-label,
+    .scene-dot:focus-visible .dot-label { opacity: 1; transform: translate(0, -50%); }
+
+    .depth-hud {
+      position: fixed;
+      z-index: 70;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      min-height: 44px;
+      max-width: min(380px, calc(100vw - 86px));
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 13px;
+      border: 1px solid rgba(230, 241, 223, .24);
+      border-radius: 999px;
+      color: #f2f2df;
+      background: rgba(11, 38, 48, .92);
+      box-shadow: 0 8px 20px rgba(5, 23, 31, .24);
+      pointer-events: none;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .hud-mark { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #efc66f; box-shadow: 0 0 0 4px rgba(239, 198, 111, .14); }
+    .hud-depth { flex: 0 0 auto; color: #f6d58f; font-size: 12px; line-height: 1.2; font-weight: 750; letter-spacing: .035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .hud-divider { width: 1px; height: 14px; flex: 0 0 auto; background: rgba(229, 239, 222, .28); }
+    .hud-status { min-width: 0; color: #e4eee1; font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .return-float {
+      position: fixed;
+      z-index: 71;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      min-width: 46px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 14px;
+      border: 1px solid rgba(239, 210, 145, .42);
+      border-radius: 999px;
+      color: #fff1cd;
+      background: rgba(15, 44, 54, .94);
+      box-shadow: 0 8px 18px rgba(5, 23, 31, .24);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity .18s ease, transform .18s var(--ease-water), background-color .18s ease, visibility .18s;
+    }
+    .return-float.is-visible { visibility: visible; opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .return-float:hover { background: #1c5260; }
+    .return-float svg { width: 17px; height: 17px; }
+
+    @media (min-width: 1120px) {
+      :root { --content-width: 770px; }
+      .duck-stage {
+        position: fixed;
+        z-index: 20;
+        top: 42%;
+        right: max(25px, calc((100vw - 1310px) / 2));
+        bottom: auto;
+        width: 142px;
+        height: 124px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      :root { --header-height: 96px; --page-gutter: 1.25rem; }
+      .site-header { height: calc(var(--header-height) + env(safe-area-inset-top)); }
+      .header-inner {
+        width: calc(100% - 28px);
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: 45px 45px;
+        align-content: center;
+        gap: 0;
+      }
+      .brand { min-height: 43px; gap: 8px; font-size: 18px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .brand-caption { font-size: 11px; }
+      .desktop-nav { display: none; }
+      .mobile-nav {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .mobile-nav .nav-link {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0 3px;
+        border-radius: 13px;
+        font-size: 13px;
+      }
+      .mobile-nav .nav-link.is-active::after { bottom: 3px; }
+      .act { min-height: 90svh; padding-right: 64px; padding-left: 23px; }
+      .act-surface { min-height: max(100svh, 760px); padding-top: calc(var(--header-height) + 2rem); }
+      .hero-layout { grid-template-columns: minmax(0, 1fr) minmax(175px, .56fr); gap: 12px; }
+      .hero-title { font-size: clamp(54px, 10vw, 78px); }
+      .pond-illustration { min-height: 330px; }
+      .pond-drawing { right: -12%; width: 138%; }
+      .duck-stage { right: 4%; bottom: 23%; width: 150px; height: 132px; }
+      .collection-layout { grid-template-columns: minmax(0, 1.35fr) minmax(190px, .72fr); gap: 11px; }
+      .scene-dots { right: 5px; }
+      .scene-dot { width: 44px; height: 44px; }
+      .scene-dot .dot-label { display: none; }
+    }
+
+    @media (max-width: 620px) {
+      :root { --page-gutter: 1rem; }
+      body { font-size: 16px; }
+      .brand-caption { display: none; }
+      .act { min-height: auto; padding-top: calc(var(--header-height) + 2.7rem); padding-bottom: 6.5rem; }
+      .act-surface { min-height: max(100svh, 760px); padding-top: calc(var(--header-height) + 2rem); padding-bottom: 2rem; }
+      .hero-layout { display: block; }
+      .hero-copy { max-width: none; padding-bottom: 142px; }
+      .hero-title { font-size: clamp(56px, 17vw, 76px); }
+      .hero-tagline { max-width: 33ch; font-size: clamp(18px, 5vw, 21px); }
+      .hero-intro { max-width: 46ch; margin-bottom: 19px; font-size: 16px; }
+      .hero-actions { align-items: stretch; gap: 9px; }
+      .hero-actions .button-link { width: 100%; }
+      .quick-links { gap: 2px 12px; margin-top: 13px; font-size: 13px; }
+      .quick-links a { min-height: 44px; }
+      .scroll-cue { margin-top: 9px; font-size: 13px; }
+      .sun-wash { top: 10%; right: 8%; width: 84px; opacity: .78; }
+      .cloud-sketch { top: 13%; right: 23%; width: 112px; opacity: .52; }
+      .cloud-sketch.second { display: none; }
+      .pond-illustration { position: static; min-height: 0; }
+      .pond-drawing { right: 1%; bottom: 18px; width: min(56vw, 230px); opacity: .77; }
+      .duck-stage { right: 7%; bottom: 38px; width: 126px; height: 108px; }
+      .act-title { font-size: clamp(30px, 8vw, 38px); }
+      .act-lead { margin: 10px 0 20px; font-size: 15.5px; }
+      .project-board { grid-template-columns: 1fr; gap: 9px; }
+      .project-toggle { min-height: 110px; padding: 15px 16px 13px; gap: 10px; }
+      .project-title { font-size: 17px; }
+      .project-detail { margin-right: 16px; margin-left: 16px; }
+      .collection-layout { grid-template-columns: 1fr; }
+      .collection-links { gap: 9px; }
+      .found-link { min-height: 116px; padding: 12px 12px 11px; }
+      .found-name { font-size: 16px; }
+      .found-url { font-size: 10.5px; }
+      .relic-box { min-height: 142px; border-radius: 24px 8px 24px 8px; padding: 14px; }
+      .relic-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .relic-button { min-height: 48px; justify-content: center; padding: 4px; }
+      .relic-icon { width: 25px; height: 25px; }
+      .relic-button span { font-size: 12px; }
+      .relic-status { margin-top: 5px; }
+      .roles { grid-template-columns: 1fr; gap: 9px; }
+      .role-note { min-height: auto; padding: 15px 16px; }
+      .about-quote { margin-bottom: 14px; padding: 19px 18px 20px; }
+      .quote-line { font-size: clamp(26px, 7.2vw, 34px); }
+      .quote-note { font-size: 15px; }
+      .about-summary { margin-top: 14px; }
+      .act-dusk { min-height: 88svh; padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+      .dusk-panel { padding: 21px 17px 19px; border-radius: 22px 6px 22px 6px; }
+      .closing-line { font-size: clamp(24px, 6.5vw, 31px); }
+      .public-links { grid-template-columns: 1fr; gap: 0; }
+      .public-link { min-height: 56px; }
+      .public-link-url { font-size: 11px; }
+      .dusk-foot { margin-top: 16px; padding-top: 15px; }
+      .scene-dots { right: 3px; gap: 8px; padding: 3px; }
+      .scene-dot { width: 44px; height: 44px; }
+      .depth-hud { left: max(9px, env(safe-area-inset-left)); bottom: max(9px, env(safe-area-inset-bottom)); max-width: calc(100vw - 76px); gap: 7px; padding: 7px 9px; }
+      .hud-depth, .hud-status { font-size: 11px; }
+      .return-float { right: max(8px, env(safe-area-inset-right)); bottom: max(9px, env(safe-area-inset-bottom)); min-width: 46px; min-height: 46px; padding: 0 12px; }
+      .return-float .return-label { display: none; }
+      .waterline { height: 53px; }
+      .fish.one { top: 8%; }
+    }
+
+    @media (max-width: 380px) {
+      .header-inner { width: calc(100% - 20px); }
+      .mobile-nav .nav-link { font-size: 12px; }
+      .act { padding-right: 58px; padding-left: 17px; }
+      .act-surface { padding-right: 58px; }
+      .hero-title { font-size: 55px; }
+      .project-topline { gap: 7px; }
+      .project-status { padding-right: 8px; padding-left: 8px; font-size: 11px; }
+      .collection-links { gap: 7px; }
+      .found-link { padding-right: 9px; padding-left: 10px; }
+      .found-url { font-size: 10px; }
+      .depth-hud { gap: 6px; }
+      .hud-depth, .hud-status { font-size: 11px; }
+    }
+
+    @media (min-width: 621px) and (max-width: 900px) {
+      .project-board { gap: 10px; }
+      .project-toggle { min-height: 130px; padding: 17px; }
+      .act { padding-bottom: 6.5rem; }
+      .scene-dot { width: 44px; height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .bubble-field { display: none; }
+      .waterline { opacity: .65; }
+    }
+    .page-hidden *, .page-hidden *::before, .page-hidden *::after { animation-play-state: paused !important; }
+
+    @media (forced-colors: active) {
+      .nav-link.is-active, .project-card, .found-link, .relic-box, .dusk-panel, .depth-hud, .return-float { border: 1px solid CanvasText; }
+      :focus-visible { outline: 3px solid Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <div class="pond-world" aria-hidden="true">
+    <div class="waterline">
+      <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+        <path d="M0 36 C180 11 340 60 530 36 S885 11 1060 37 1280 60 1440 30 L1440 80 L0 80Z" fill="rgba(220,244,224,.24)"></path>
+        <path d="M0 42 C200 64 350 18 540 42 S880 65 1060 41 1270 20 1440 43" fill="none" stroke="rgba(245,248,221,.82)" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M0 49 C190 67 372 31 566 49 S920 66 1100 48 1300 31 1440 52" fill="none" stroke="rgba(193,231,218,.55)" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </div>
+  </div>
+  <div class="bubble-field" id="bubbleField" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#surface" aria-label="Duckling，回到水面">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="#6fa69a" opacity=".23"></circle>
+          <path d="M8 47c9-3 17 2 25 0s15 3 23 0" fill="none" stroke="#3a7b79" stroke-width="2.3" stroke-linecap="round"></path>
+          <path d="M12 38c0-8 8-12 19-10 5 1 8-2 9-7 2-6 7-10 12-8s5 8 2 12c5 0 8 2 8 4 0 3-6 5-11 3-2 9-10 13-21 13-11 0-18-2-18-7z" fill="#f1c760" stroke="#775322" stroke-width="2.4" stroke-linejoin="round"></path>
+          <path d="M22 37c5 2 10 2 14-1" fill="none" stroke="#cd9841" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="47" cy="21" r="2.3" fill="#283b38"></circle>
+          <path d="M52 26c5 0 8 2 8 4 0 3-6 4-10 2" fill="#e88a53" stroke="#954e31" stroke-width="1.4"></path>
+        </svg>
+        <span>Duckling</span>
+        <span class="brand-caption">祈与 Muse 的小站</span>
+      </a>
+      <nav class="desktop-nav" aria-label="五幕导航">
+        <a class="nav-link is-active" href="#surface" data-act-link="0" aria-current="location">水面</a>
+        <a class="nav-link" href="#projects" data-act-link="1">在做</a>
+        <a class="nav-link" href="#collection" data-act-link="2">深处</a>
+        <a class="nav-link" href="#about" data-act-link="3">关于</a>
+        <a class="nav-link" href="#dusk" data-act-link="4">链接</a>
+      </nav>
+      <nav class="mobile-nav" aria-label="五幕导航">
+        <a class="nav-link is-active" href="#surface" data-act-link="0" aria-current="location">水面</a>
+        <a class="nav-link" href="#projects" data-act-link="1">项目</a>
+        <a class="nav-link" href="#collection" data-act-link="2">深处</a>
+        <a class="nav-link" href="#about" data-act-link="3">关于</a>
+        <a class="nav-link" href="#dusk" data-act-link="4">链接</a>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="scene-dots" aria-label="五幕快速跳转">
+    <a class="scene-dot is-active" href="#surface" data-act-link="0" aria-label="第一幕：水面" aria-current="location"><span class="dot-label" aria-hidden="true">水面</span></a>
+    <a class="scene-dot" href="#projects" data-act-link="1" aria-label="第二幕：正在做的项目"><span class="dot-label" aria-hidden="true">正在做</span></a>
+    <a class="scene-dot" href="#collection" data-act-link="2" aria-label="第三幕：深处收藏"><span class="dot-label" aria-hidden="true">深处收藏</span></a>
+    <a class="scene-dot" href="#about" data-act-link="3" aria-label="第四幕：关于"><span class="dot-label" aria-hidden="true">关于</span></a>
+    <a class="scene-dot" href="#dusk" data-act-link="4" aria-label="第五幕：全部链接"><span class="dot-label" aria-hidden="true">全部链接</span></a>
+  </nav>
+
+  <aside class="depth-hud" aria-label="当前水深与所在场景">
+    <span class="hud-mark" aria-hidden="true"></span>
+    <span class="hud-depth" id="hudDepth">DEPTH 0.0 M</span>
+    <span class="hud-divider" aria-hidden="true"></span>
+    <span class="hud-status" id="hudStatus">水面 · 从容停泊</span>
+  </aside>
+  <button class="return-float" id="returnFloat" type="button" aria-label="回到水面">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m6 11 6-6 6 6"></path></svg>
+    <span class="return-label">回到水面</span>
+  </button>
+
+  <main id="main-content" tabindex="-1">
+    <section class="act act-surface" id="surface" data-act="0" aria-labelledby="hero-heading">
+      <div class="surface-sky" aria-hidden="true">
+        <div class="sun-wash"></div>
+        <svg class="cloud-sketch" viewBox="0 0 220 90"><path d="M25 67c-18 0-20-18-4-25 3-15 21-23 37-15 11-17 41-17 55-1 18-9 40 0 43 17 20-2 35 6 32 18-2 9-13 12-29 12H34c-5 0-8-2-9-6z" fill="#fffdf0" stroke="#d4d9c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <svg class="cloud-sketch second" viewBox="0 0 180 72"><path d="M22 54c-13 0-16-12-4-17 3-13 20-18 32-11 10-13 32-12 42 1 16-6 31 2 31 13 15-1 26 5 23 13-2 6-10 8-21 8H28c-4 0-6-2-6-7z" fill="#fffbee" stroke="#d7d9cb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+      <div class="act-inner">
+        <div class="hero-layout">
+          <div class="hero-copy">
+            <p class="hero-mark"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 12c2-1 4 1 6 0s4 1 8 0M4 15c2-1 4 1 6 0s4 1 6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><circle cx="14.5" cy="5" r="2.2" fill="#dcae5c"></circle></svg> 一池水，五段路</p>
+            <h1 class="hero-title" id="hero-heading">Duckling</h1>
+            <p class="hero-tagline">祈与 Muse 的小站：<strong><span class="keep-together">水面上从容</span></strong>，<strong><span class="keep-together">水面下使劲</span></strong></p>
+            <p class="hero-intro">这里收着我们正在做的事，也留着已经公开的小作品。水面安静，往下看，脚蹼一直没停。</p>
+            <div class="hero-actions">
+              <a class="button-link button-primary" href="https://duckling.cc.cd/" target="_blank" rel="noopener">
+                <span>去读博客</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+              </a>
+              <a class="button-link button-secondary" href="#projects">
+                <span>看看正在做的</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="m6 13 6 6 6-6"></path></svg>
+              </a>
+            </div>
+            <div class="quick-links" aria-label="快捷公开入口">
+              <span class="quick-links-label">也可以直达：</span>
+              <a href="https://bouquet.cc.cd/" target="_blank" rel="noopener">bouquet</a>
+              <a href="https://subai520-qwq.github.io/duckling-sites/penguin-polar-bear/penguin-polar-bear.html" target="_blank" rel="noopener">企鹅骑北极熊</a>
+              <a href="https://github.com/SuBai520-QWQ" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <a class="scroll-cue" href="#projects"><span>沿着水波往下看</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></a>
+          </div>
+          <div class="pond-illustration">
+            <svg class="pond-drawing" viewBox="0 0 520 410" aria-hidden="true">
+              <defs>
+                <linearGradient id="pondWater" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#79b9a8" stop-opacity=".56"></stop><stop offset="1" stop-color="#4e928d" stop-opacity=".18"></stop></linearGradient>
+                <linearGradient id="leafWash" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#6e9e72"></stop><stop offset="1" stop-color="#386e61"></stop></linearGradient>
+              </defs>
+              <path d="M30 249c70-27 144-13 218-3 93 13 162-10 239 4-25 72-104 112-228 119-104 6-188-28-229-120z" fill="url(#pondWater)" stroke="#578d7f" stroke-opacity=".42" stroke-width="3"></path>
+              <path d="M24 251c67-23 145-6 219 5 91 14 164-15 250-6" fill="none" stroke="#eff0d7" stroke-width="5" stroke-linecap="round" opacity=".85"></path>
+              <path d="M54 279c61-10 97 5 143 9m162-9c38-8 72-8 104-3" fill="none" stroke="#d6e8cc" stroke-width="3" stroke-linecap="round" opacity=".72"></path>
+              <path d="M85 245c4-47 1-91-11-132m11 132c13-54 33-84 57-111m-57 111c-17-45-37-72-62-88" fill="none" stroke="#4d7860" stroke-width="5" stroke-linecap="round"></path>
+              <path d="M72 169c-34-1-47-23-43-50 26 2 48 19 43 50zm19-33c-2-33 18-51 45-50 0 27-17 46-45 50zm-10 56c-30 0-49-18-52-43 28-1 50 14 52 43z" fill="url(#leafWash)" stroke="#315e51" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M434 247c-2-45 4-84 23-117m-22 117c-11-49-31-77-55-103m55 103c20-38 43-62 67-76" fill="none" stroke="#557b60" stroke-width="5" stroke-linecap="round"></path>
+              <path d="M454 176c29-4 46-23 44-48-25 3-44 20-44 48zm-22-32c3-31-14-51-42-53-2 26 13 47 42 53zm25 57c28-3 46-20 47-45-27 1-46 17-47 45z" fill="#668f68" stroke="#315f53" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M155 316c51-11 73-8 110-2m66 7c26-8 48-10 72-9" fill="none" stroke="#e8d89e" stroke-width="4" stroke-linecap="round" opacity=".5"></path>
+              <circle cx="207" cy="280" r="4" fill="#f7f0cd" opacity=".8"></circle><circle cx="350" cy="291" r="3" fill="#f7f0cd" opacity=".8"></circle>
+            </svg>
+            <div class="duck-stage" id="duckStage">
+              <button class="duck-button" id="duckButton" type="button" aria-label="点一下小鸭，它会嘎一声并游动一下">
+                <span class="duck-bubble" id="duckBubble" role="status" aria-live="polite"></span>
+                <svg class="duck-art" viewBox="0 0 220 180" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="duckBody" cx="38%" cy="30%" r="72%"><stop offset="0" stop-color="#fff0a3"></stop><stop offset=".62" stop-color="#f2c45d"></stop><stop offset="1" stop-color="#d9973e"></stop></radialGradient>
+                    <linearGradient id="duckBill" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f3a165"></stop><stop offset="1" stop-color="#dd7547"></stop></linearGradient>
+                  </defs>
+                  <g class="duck-foot-left"><path d="M78 126 68 149c-9 3-16 1-21-5 4 13 19 18 32 10l9-19z" fill="#e88950" stroke="#934e31" stroke-width="2" stroke-linejoin="round"></path></g>
+                  <g class="duck-foot-right"><path d="m111 126 7 23c-6 7-14 8-22 4 7 10 22 11 32 2l-7-27z" fill="#dc7846" stroke="#934e31" stroke-width="2" stroke-linejoin="round"></path></g>
+                  <path d="M32 128c28-8 58 2 88 0 24-2 42-7 65-4" fill="none" stroke="#f7fff0" stroke-width="3" stroke-linecap="round" opacity=".76"></path>
+                  <path d="M45 108c-2-19 18-29 48-27 16 1 26-4 29-18 4-21 20-32 39-27 17 4 22 20 14 34 17-1 27 4 27 10 0 8-13 11-27 7-5 22-27 34-59 35-40 1-69-3-71-14z" fill="url(#duckBody)" stroke="#8a632f" stroke-width="3" stroke-linejoin="round"></path>
+                  <path d="M66 100c15-12 42-10 57 3-13 15-37 17-56 5-4-2-5-5-1-8z" fill="#e6ad4c" stroke="#956a30" stroke-width="2.4" stroke-linejoin="round"></path>
+                  <ellipse cx="151" cy="51" rx="15" ry="8" fill="#fff7d5" opacity=".64" transform="rotate(-17 151 51)"></ellipse>
+                  <ellipse cx="157" cy="79" rx="7" ry="4" fill="#e98473" opacity=".43"></ellipse>
+                  <circle cx="158" cy="65" r="4.2" fill="#293936"></circle><circle cx="159.4" cy="63.7" r="1.35" fill="#fffef0"></circle>
+                  <path d="M176 67c14-2 25 2 25 8 0 7-15 10-29 4z" fill="url(#duckBill)" stroke="#9b5636" stroke-width="2.3" stroke-linejoin="round"></path>
+                  <path d="M179 77c7 2 14 1 19-2" fill="none" stroke="#9b5636" stroke-width="1.5" stroke-linecap="round"></path>
+                  <path d="M144 43c-2-9 4-13 7-5 4-7 9-5 7 4" fill="none" stroke="#8a632f" stroke-width="2.2" stroke-linecap="round"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="act act-projects" id="projects" data-act="1" aria-labelledby="projects-heading">
+      <div class="act-inner">
+        <p class="chapter-mark">水下 · 正在划</p>
+        <h2 class="act-title" id="projects-heading">正在做的项目</h2>
+        <p class="act-lead">水面下的四道工序，各自往前一点。点开条目，可以看到目前公开的项目描述与状态。</p>
+        <div class="project-board">
+          <article class="project-card">
+            <button class="project-toggle" type="button" aria-expanded="false" aria-controls="project-red-detail">
+              <span class="project-topline"><span class="project-title">《红的去向》</span><span class="project-status is-candidate">已定版候选</span></span>
+              <span class="project-kind">40 秒纯代码短片</span>
+              <span class="project-expand">展开项目记录<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7 5 5 5-5"></path></svg></span>
+            </button>
+            <div class="project-detail" id="project-red-detail" hidden><p class="project-note">《红的去向》——40 秒纯代码短片，已定版候选。</p></div>
+          </article>
+          <article class="project-card">
+            <button class="project-toggle" type="button" aria-expanded="false" aria-controls="project-vow-detail">
+              <span class="project-topline"><span class="project-title">《勾指起誓》</span><span class="project-status">进行中</span></span>
+              <span class="project-kind">洛天依代码 MV</span>
+              <span class="project-expand">展开项目记录<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7 5 5 5-5"></path></svg></span>
+            </button>
+            <div class="project-detail" id="project-vow-detail" hidden><p class="project-note">《勾指起誓》——洛天依代码 MV，进行中。</p></div>
+          </article>
+          <article class="project-card">
+            <button class="project-toggle" type="button" aria-expanded="false" aria-controls="project-engine-detail">
+              <span class="project-topline"><span class="project-title">通用美化引擎</span><span class="project-status">进行中</span></span>
+              <span class="project-kind">美化工具</span>
+              <span class="project-expand">展开项目记录<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7 5 5 5-5"></path></svg></span>
+            </button>
+            <div class="project-detail" id="project-engine-detail" hidden><p class="project-note">通用美化引擎，进行中。</p></div>
+          </article>
+          <article class="project-card">
+            <button class="project-toggle" type="button" aria-expanded="false" aria-controls="project-shihua-detail">
+              <span class="project-topline"><span class="project-title">Shihua 中国古画细节评测</span><span class="project-status">进行中</span></span>
+              <span class="project-kind">古画细节评测</span>
+              <span class="project-expand">展开项目记录<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7 5 5 5-5"></path></svg></span>
+            </button>
+            <div class="project-detail" id="project-shihua-detail" hidden><p class="project-note">Shihua 中国古画细节评测，进行中。</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="act act-collection" id="collection" data-act="2" aria-labelledby="collection-heading">
+      <div class="fish-school" aria-hidden="true">
+        <svg class="fish one" viewBox="0 0 90 42"><path d="M18 21C34 7 58 7 74 21 58 35 34 35 18 21Z" fill="#a7d9ca"></path><path d="m22 21-18-11 6 11-6 11z" fill="#76b9a9"></path><circle cx="62" cy="18" r="2.5" fill="#17414b"></circle></svg>
+        <svg class="fish two" viewBox="0 0 90 42"><path d="M18 21C34 7 58 7 74 21 58 35 34 35 18 21Z" fill="#e4c47e"></path><path d="m22 21-18-11 6 11-6 11z" fill="#c99c5f"></path><circle cx="62" cy="18" r="2.5" fill="#17414b"></circle></svg>
+      </div>
+      <div class="act-inner">
+        <p class="chapter-mark">深处 · 作品收藏</p>
+        <h2 class="act-title" id="collection-heading">水底留下的几件东西</h2>
+        <p class="act-lead">可以点开的公开站点与仓库。三枚小物只是这一池水的记号，轻轻点一下就会亮起来。</p>
+        <div class="collection-layout">
+          <div class="collection-links" aria-label="公开作品与站点">
+            <a class="found-link" href="https://duckling.cc.cd/" target="_blank" rel="noopener">
+              <span class="found-kind">硬币 · 博客</span><span class="found-name">《池塘夜刊》</span><span class="found-url">https://duckling.cc.cd/</span>
+              <svg class="outbound-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+            </a>
+            <a class="found-link" href="https://subai520-qwq.github.io/duckling-sites/penguin-polar-bear/penguin-polar-bear.html" target="_blank" rel="noopener">
+              <span class="found-kind">玻璃珠 · 小站</span><span class="found-name">企鹅骑北极熊</span><span class="found-url">subai520-qwq.github.io/duckling-sites/penguin-polar-bear/penguin-polar-bear.html</span>
+              <svg class="outbound-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+            </a>
+            <a class="found-link" href="https://bouquet.cc.cd/" target="_blank" rel="noopener">
+              <span class="found-kind">落叶 · 独立站点</span><span class="found-name">bouquet</span><span class="found-url">https://bouquet.cc.cd/</span>
+              <svg class="outbound-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+            </a>
+            <a class="found-link" href="https://github.com/SuBai520-QWQ" target="_blank" rel="noopener">
+              <span class="found-kind">深水 · 代码仓库</span><span class="found-name">GitHub</span><span class="found-url">https://github.com/SuBai520-QWQ</span>
+              <svg class="outbound-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+            </a>
+          </div>
+          <aside class="relic-box" aria-labelledby="relic-heading">
+            <div>
+              <h3 class="relic-heading" id="relic-heading">池底三件物</h3>
+              <p class="relic-note">硬币、玻璃珠、落叶。点一件，听它轻轻回响。</p>
+            </div>
+            <div class="relic-list">
+              <button class="relic-button" type="button" aria-pressed="false" data-relic="硬币">
+                <svg class="relic-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#e5b85f" stroke="#9c722d" stroke-width="2"></circle><circle cx="24" cy="24" r="11.5" fill="none" stroke="#fff0c3" stroke-width="1.4" stroke-dasharray="2.5 2"></circle><path d="M24 17v14m-4-10c0-2 2-3 4-3s4 1 4 3-2 3-4 3-4 1-4 3 2 3 4 3 4-1 4-3" fill="none" stroke="#765421" stroke-width="1.7" stroke-linecap="round"></path></svg>
+                <span>硬币</span>
+              </button>
+              <button class="relic-button" type="button" aria-pressed="false" data-relic="玻璃珠">
+                <svg class="relic-icon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="marbleGradient" cx="32%" cy="25%"><stop stop-color="#edf6dc"></stop><stop offset=".48" stop-color="#69b8b0"></stop><stop offset="1" stop-color="#23677a"></stop></radialGradient></defs><circle cx="24" cy="24" r="17" fill="url(#marbleGradient)" stroke="#b6dfd1" stroke-width="1.6"></circle><path d="M13 28c7-12 15 9 24-8" fill="none" stroke="#f1d083" stroke-width="3.2" stroke-linecap="round"></path><circle cx="18" cy="16" r="3.3" fill="#fff" opacity=".8"></circle></svg>
+                <span>玻璃珠</span>
+              </button>
+              <button class="relic-button" type="button" aria-pressed="false" data-relic="落叶">
+                <svg class="relic-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 36c0-17 11-26 27-25 1 15-7 28-24 27z" fill="#d78859" stroke="#8d4f35" stroke-width="2" stroke-linejoin="round"></path><path d="M10 38c8-8 16-16 25-24M19 29l-1-8m7 2 7 1" fill="none" stroke="#f5d4a3" stroke-width="1.6" stroke-linecap="round"></path></svg>
+                <span>落叶</span>
+              </button>
+            </div>
+            <p class="relic-status" id="relicStatus" role="status" aria-live="polite">尚未选中</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="act act-about" id="about" data-act="3" aria-labelledby="about-heading">
+      <div class="act-inner">
+        <p class="chapter-mark">行程 · 关于</p>
+        <h2 class="act-title" id="about-heading">关于祈与 Muse</h2>
+        <div class="about-quote">
+          <p class="quote-line">从容，是划出来的。</p>
+          <p class="quote-note">水面安静不是因为没有用力。方向有人把，工序有人理，成品还要亲自看过。</p>
+        </div>
+        <div class="roles">
+          <article class="role-note">
+            <span class="role-label">定方向 · 终审</span>
+            <h3 class="role-name">祈</h3>
+            <p class="role-description">负责定方向与终审。</p>
+          </article>
+          <article class="role-note">
+            <span class="role-label">监工 · 派工 · 亲验 · 整合</span>
+            <h3 class="role-name">Muse</h3>
+            <p class="role-description">当监工派工、亲自验收，再把各处整合成完整成品。</p>
+          </article>
+        </div>
+        <p class="about-summary">一边把舵，一边把事情做完；方向与细节，在来回打磨里合到一起。</p>
+      </div>
+    </section>
+
+    <footer class="act act-dusk" id="dusk" data-act="4" aria-labelledby="dusk-heading">
+      <div class="act-inner">
+        <div class="dusk-panel">
+          <p class="chapter-mark">黄昏 · 公开入口</p>
+          <h2 class="closing-line" id="dusk-heading">愿你既有水面的从容，也有水下的劲儿。</h2>
+          <nav class="public-links" aria-label="全部公开链接">
+            <a class="public-link" href="https://duckling.cc.cd/" target="_blank" rel="noopener"><span class="public-link-copy"><span class="public-link-name">博客</span><span class="public-link-url">https://duckling.cc.cd/</span></span><svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></a>
+            <a class="public-link" href="https://bouquet.cc.cd/" target="_blank" rel="noopener"><span class="public-link-copy"><span class="public-link-name">bouquet</span><span class="public-link-url">https://bouquet.cc.cd/</span></span><svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></a>
+            <a class="public-link" href="https://subai520-qwq.github.io/duckling-sites/penguin-polar-bear/penguin-polar-bear.html" target="_blank" rel="noopener"><span class="public-link-copy"><span class="public-link-name">企鹅骑北极熊</span><span class="public-link-url">https://subai520-qwq.github.io/duckling-sites/penguin-polar-bear/penguin-polar-bear.html</span></span><svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></a>
+            <a class="public-link" href="https://github.com/SuBai520-QWQ" target="_blank" rel="noopener"><span class="public-link-copy"><span class="public-link-name">GitHub</span><span class="public-link-url">https://github.com/SuBai520-QWQ</span></span><svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></a>
+          </nav>
+          <div class="dusk-foot">
+            <a class="return-inline" href="#surface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m6 11 6-6 6 6"></path></svg><span>回到水面</span></a>
+            <p class="colophon">Duckling · 祈与 Muse</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const root = document.documentElement;
+      const sections = [...document.querySelectorAll('[data-act]')];
+      const actLinks = [...document.querySelectorAll('[data-act-link]')];
+      const hudDepth = document.getElementById('hudDepth');
+      const hudStatus = document.getElementById('hudStatus');
+      const returnFloat = document.getElementById('returnFloat');
+      const duckButton = document.getElementById('duckButton');
+      const duckBubble = document.getElementById('duckBubble');
+      const relicStatus = document.getElementById('relicStatus');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const statusByAct = [
+        '水面 · 从容停泊',
+        '水下 · 正在划动',
+        '深处 · 作品收藏',
+        '行程 · 方向与工序',
+        '黄昏 · 公开入口'
+      ];
+      const palette = [
+        { at: 0, sky: [220, 239, 226], middle: [173, 211, 194], deep: [76, 139, 143] },
+        { at: .24, sky: [88, 157, 157], middle: [54, 121, 132], deep: [26, 75, 93] },
+        { at: .53, sky: [28, 77, 91], middle: [18, 57, 73], deep: [8, 35, 51] },
+        { at: .78, sky: [38, 59, 79], middle: [68, 62, 78], deep: [111, 66, 72] },
+        { at: 1, sky: [118, 79, 82], middle: [192, 124, 93], deep: [240, 185, 115] }
+      ];
+      let frame = 0;
+      let lastY = window.scrollY;
+      let lastTime = performance.now();
+      let quackTimer = 0;
+      let positions = [];
+      let activeAct = -1;
+
+      const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+      const mix = (a, b, t) => Math.round(a + (b - a) * t);
+      const colorAt = (a, b, t) => `rgb(${mix(a[0], b[0], t)} ${mix(a[1], b[1], t)} ${mix(a[2], b[2], t)})`;
+
+      function setPalette(progress) {
+        let low = palette[0];
+        let high = palette[palette.length - 1];
+        for (let index = 0; index < palette.length - 1; index += 1) {
+          if (progress >= palette[index].at && progress <= palette[index + 1].at) {
+            low = palette[index];
+            high = palette[index + 1];
+            break;
+          }
+        }
+        const fraction = clamp((progress - low.at) / Math.max(.001, high.at - low.at), 0, 1);
+        root.style.setProperty('--scene-sky', colorAt(low.sky, high.sky, fraction));
+        root.style.setProperty('--scene-middle', colorAt(low.middle, high.middle, fraction));
+        root.style.setProperty('--scene-deep', colorAt(low.deep, high.deep, fraction));
+        root.style.setProperty('--dusk-opacity', clamp((progress - .67) / .33, 0, 1).toFixed(3));
+        root.style.setProperty('--bubble-opacity', (progress < .12 ? 0 : clamp((progress - .12) * 2.6, 0, .82) * (1 - clamp((progress - .78) / .22, 0, .68))).toFixed(3));
+        root.style.setProperty('--waterline', `${(57 + progress * 30).toFixed(1)}vh`);
+        root.style.setProperty('--waterline-opacity', (1 - clamp(progress * 1.05, 0, .82)).toFixed(3));
+      }
+
+      function refreshPositions() {
+        positions = sections.map((section) => ({
+          top: section.getBoundingClientRect().top + window.scrollY,
+          bottom: section.getBoundingClientRect().bottom + window.scrollY
+        }));
+      }
+
+      function setActiveAct(index) {
+        if (index === activeAct) return;
+        activeAct = index;
+        actLinks.forEach((link) => {
+          const isCurrent = Number(link.dataset.actLink) === index;
+          link.classList.toggle('is-active', isCurrent);
+          if (isCurrent) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+        if (hudStatus.textContent !== statusByAct[index]) hudStatus.textContent = statusByAct[index];
+        returnFloat.classList.toggle('is-visible', index > 0);
+      }
+
+      function renderFrame(now) {
+        frame = 0;
+        if (document.visibilityState !== 'visible') return;
+
+        const y = window.scrollY;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = clamp(y / maxScroll, 0, 1);
+        const marker = y + window.innerHeight * .43;
+        let nextAct = 0;
+        for (let index = 0; index < positions.length; index += 1) {
+          if (marker >= positions[index].top) nextAct = index;
+          if (marker < positions[index].bottom) break;
+        }
+
+        setPalette(progress);
+        setActiveAct(nextAct);
+        const depth = (progress * 18).toFixed(1);
+        const depthText = `DEPTH ${depth} M`;
+        if (hudDepth.textContent !== depthText) hudDepth.textContent = depthText;
+
+        const elapsed = Math.max(1, now - lastTime);
+        const speed = Math.abs(y - lastY) / elapsed;
+        const duration = clamp(1.25 - speed * .52, .34, 1.25);
+        root.style.setProperty('--paddle-duration', `${duration.toFixed(2)}s`);
+        root.classList.toggle('is-paddling', speed > .035);
+        lastY = y;
+        lastTime = now;
+      }
+
+      function requestFrame() {
+        if (!frame && document.visibilityState === 'visible') frame = window.requestAnimationFrame(renderFrame);
+      }
+
+      window.addEventListener('scroll', requestFrame, { passive: true });
+      window.addEventListener('resize', () => { refreshPositions(); requestFrame(); }, { passive: true });
+      window.addEventListener('hashchange', requestFrame, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        const hidden = document.visibilityState !== 'visible';
+        root.classList.toggle('page-hidden', hidden);
+        if (hidden && frame) {
+          window.cancelAnimationFrame(frame);
+          frame = 0;
+        } else {
+          lastY = window.scrollY;
+          lastTime = performance.now();
+          requestFrame();
+        }
+      });
+
+      document.querySelectorAll('.project-toggle').forEach((button) => {
+        button.addEventListener('click', () => {
+          const isOpen = button.getAttribute('aria-expanded') === 'true';
+          const detail = document.getElementById(button.getAttribute('aria-controls'));
+          button.setAttribute('aria-expanded', String(!isOpen));
+          detail.hidden = isOpen;
+          button.closest('.project-card').classList.toggle('is-open', !isOpen);
+          const label = button.querySelector('.project-expand');
+          label.firstChild.textContent = isOpen ? '展开项目记录' : '收起项目记录';
+          requestAnimationFrame(refreshPositions);
+        });
+      });
+
+      document.querySelectorAll('.relic-button').forEach((button) => {
+        button.addEventListener('click', () => {
+          const selected = button.getAttribute('aria-pressed') === 'true';
+          document.querySelectorAll('.relic-button').forEach((other) => other.setAttribute('aria-pressed', 'false'));
+          button.setAttribute('aria-pressed', String(!selected));
+          relicStatus.textContent = selected ? '尚未选中' : `已选中：${button.dataset.relic}`;
+        });
+      });
+
+      duckButton.addEventListener('click', () => {
+        duckButton.classList.remove('is-darting');
+        void duckButton.offsetWidth;
+        duckButton.classList.add('is-darting');
+        duckBubble.textContent = '嘎！';
+        duckBubble.classList.add('is-visible');
+        window.clearTimeout(quackTimer);
+        quackTimer = window.setTimeout(() => {
+          duckBubble.classList.remove('is-visible');
+          duckButton.classList.remove('is-darting');
+        }, 1150);
+      });
+
+      if (reducedMotion.matches) {
+        root.style.setProperty('--bubble-opacity', '0');
+        root.style.setProperty('--waterline-opacity', '.55');
+      }
+      refreshPositions();
+      setPalette(0);
+      setActiveAct(0);
+      requestFrame();
+    })();
+  </script>
+</body>
+</html>
