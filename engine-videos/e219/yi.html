@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>旧书店 · 待取预约</title>
+<style>
+:root{--ink:#1e2b2a;--muted:#66706b;--paper:#f6efe2;--paper2:#fffaf1;--rust:#a6533e;--blue:#2b5966;--gold:#c69a55;--line:#d5c8b1;--shadow:0 16px 42px rgba(39,39,31,.13)}
+*{box-sizing:border-box}
+html{background:#e9dfcf;color:var(--ink);font-family:ui-serif,"Noto Serif CJK SC","Songti SC",serif}body{margin:0;min-width:320px;background:radial-gradient(circle at 15% 0,#fff7e9 0,#eadfcd 42%,#d9ccb9 100%);line-height:1.5}button,input,select{font:inherit}button{cursor:pointer}
+main{width:min(100%,760px);margin:auto;padding:20px 16px 44px}.masthead{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;padding:12px 2px 18px}.eyebrow{font:600 .78rem/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--rust)}h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.08;margin:5px 0 8px;letter-spacing:.06em}h1 em{font-style:normal;color:var(--blue)}.sub{margin:0;color:var(--muted);font-size:.94rem}.seal{width:64px;height:64px;border:2px solid var(--rust);color:var(--rust);display:grid;place-items:center;transform:rotate(6deg);font-weight:700;line-height:1.1;text-align:center;letter-spacing:.15em;font-size:.78rem;background:#f6e7d7}.hero{position:relative;overflow:hidden;border:1px solid rgba(55,48,34,.18);border-radius:22px;background:#25383b;box-shadow:var(--shadow);padding:18px 18px 16px;color:#f8f0df;isolation:isolate}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 42%),radial-gradient(circle at 80% 10%,rgba(218,157,89,.24),transparent 36%);z-index:-1}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:16px}.hero-title{font-size:1.12rem;letter-spacing:.1em}.hero-note{font:600 .75rem ui-sans-serif,system-ui,sans-serif;color:#d7d9ca}.shop-sketch{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}.shop-lines{height:112px;border-bottom:1px solid rgba(247,230,194,.35);position:relative}.shop-lines:before{content:"";position:absolute;left:8%;right:0;bottom:25px;height:2px;background:rgba(245,224,185,.7);box-shadow:0 -16px 0 rgba(245,224,185,.42),0 -32px 0 rgba(245,224,185,.28)}.shop-lines:after{content:"";position:absolute;right:10%;bottom:26px;width:54px;height:70px;border:2px solid rgba(245,224,185,.6);border-bottom:0;border-radius:8px 8px 0 0}.lamp{width:70px;height:98px;border-left:2px solid #f3d9a4;position:relative;margin-right:8px}.lamp:before{content:"";position:absolute;top:12px;left:-14px;width:32px;height:32px;border-radius:50%;background:#f0c56e;box-shadow:0 0 28px 12px rgba(240,197,110,.34)}.lamp:after{content:"";position:absolute;bottom:0;left:-20px;width:42px;height:7px;border-radius:50%;background:#f3d9a4}.steps{display:flex;gap:7px;margin-top:11px;overflow:auto;padding-bottom:2px}.step{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#d7d9ca;font:600 .76rem ui-sans-serif,system-ui,sans-serif}.step b{display:grid;place-items:center;width:22px;height:22px;border:1px solid rgba(250,233,200,.5);border-radius:50%;font-size:.68rem}.card{margin-top:14px;background:rgba(255,250,241,.88);border:1px solid rgba(62,51,39,.14);border-radius:18px;box-shadow:0 8px 24px rgba(46,40,31,.07);padding:18px}.card h2{font-size:1.14rem;margin:0 0 5px;letter-spacing:.06em}.hint{margin:0 0 14px;color:var(--muted);font-size:.88rem}.grid{display:grid;grid-template-columns:1.35fr .9fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label,.legend{font:700 .74rem ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;color:var(--muted)}input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fffdf8;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,89,102,.15)}.full{grid-column:1/-1}.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:8px}.slot{position:relative}.slot input{position:absolute;opacity:0;pointer-events:none}.slot label{display:flex;min-height:72px;align-items:center;justify-content:center;text-align:center;padding:9px;border:1px solid var(--line);border-radius:12px;background:#f8f0e3;cursor:pointer;transition:.2s ease;line-height:1.25}.slot label:before{content:"";width:11px;height:11px;border-radius:50%;border:1px solid var(--rust);margin-right:7px;flex:none}.slot input:checked+label{background:#254e5b;color:#fff9eb;border-color:#254e5b;transform:translateY(-2px);box-shadow:0 8px 18px rgba(37,78,91,.2)}.slot input:checked+label:before{background:#e5b26d;border-color:#e5b26d;box-shadow:inset 0 0 0 3px #254e5b}.slot small{display:block;font:600 .7rem ui-sans-serif,system-ui,sans-serif;opacity:.72;margin-top:3px}.actions{display:flex;gap:10px;align-items:center;margin-top:14px}.submit{min-height:50px;border:0;border-radius:12px;padding:12px 18px;background:var(--rust);color:#fff8ed;font-weight:700;letter-spacing:.08em;box-shadow:0 8px 18px rgba(166,83,62,.22)}.submit:hover{background:#914733}.secondary{min-height:50px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:transparent;color:var(--ink)}.error{min-height:1.25em;margin:9px 0 0;color:#9b3f30;font-size:.83rem}.tag-preview{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch;margin-top:14px;padding:14px;border:1px dashed #bd9360;border-radius:14px;background:#f2dfbe;position:relative;overflow:hidden}.tag-preview:after{content:"";position:absolute;right:-20px;top:-20px;width:88px;height:88px;border:1px solid rgba(166,83,62,.2);border-radius:50%}.tag-copy{position:relative;z-index:1}.tag-kicker{font:700 .68rem ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;color:#85542e}.tag-main{font-size:1.28rem;margin-top:3px}.tag-meta{font-size:.86rem;color:#69553c}.tag-hole{width:48px;height:48px;border-radius:50%;border:2px solid #9d7346;align-self:start;display:grid;place-items:center;background:rgba(255,248,227,.48);font-size:.72rem;color:#8b653e}.cubby{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:13px;background:#e8eee8;border:1px solid #b8c6b9}.cubby-icon{width:60px;height:48px;border:3px solid #6a5238;border-radius:5px;background:linear-gradient(#bf8b56 0 20%,#8b5d38 20% 25%,#d8b17d 25% 100%);position:relative;box-shadow:inset 0 0 0 3px #d5ae7c}.cubby-icon:after{content:"";position:absolute;left:10px;right:10px;top:8px;height:18px;border:1px solid #6a5238;background:#f2dfbe;box-shadow:0 24px 0 -1px #bf8b56}.cubby-copy{font-size:.84rem}.cubby-copy strong{display:block;font-size:.92rem}.cubby-copy span{color:var(--muted)}.receipt{margin-top:14px;border-radius:16px;padding:18px;background:#25383b;color:#f7edd9;position:relative;overflow:hidden}.receipt:before,.receipt:after{content:"";position:absolute;left:0;right:0;height:10px;background:radial-gradient(circle at 7px 0,transparent 7px,#25383b 8px) repeat-x;background-size:14px 14px}.receipt:before{top:-7px}.receipt:after{bottom:-7px;transform:rotate(180deg)}.receipt.hidden{display:none}.receipt h2{color:#efc377;margin:0 0 5px}.receipt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;margin:14px 0 4px}.receipt-item small{display:block;font:600 .68rem ui-sans-serif,system-ui,sans-serif;color:#b8c3ba;letter-spacing:.08em}.receipt-item strong{font-size:1rem}.code{display:inline-block;margin-top:12px;padding:8px 11px;border:1px solid rgba(238,196,119,.65);border-radius:8px;letter-spacing:.16em;color:#f3c778;background:rgba(238,196,119,.08);font-family:ui-monospace,monospace}.status{margin-top:8px;font-size:.83rem;color:#d3dfd3}.foot{margin-top:18px;text-align:center;color:#6c716b;font-size:.77rem}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:560px){main{padding:14px 12px 36px}.masthead{padding-top:8px}.seal{width:54px;height:54px;font-size:.68rem}.grid{grid-template-columns:1fr}.slot-grid{grid-template-columns:1fr}.slot label{min-height:54px;justify-content:flex-start;padding-left:16px}.actions{flex-direction:column;align-items:stretch}.submit,.secondary{width:100%}.receipt-grid{grid-template-columns:1fr 1fr}.hero{padding:16px}.shop-sketch{grid-template-columns:1fr 58px}.shop-lines{height:96px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div><div class="eyebrow">雨停之后 · OLD BOOKSHOP</div><h1>旧书店 <em>待取预约</em></h1><p class="sub">把书留在木格里，明天按凭证来取。</p></div>
+    <div class="seal">有<br>书</div>
+  </header>
+  <section class="hero" aria-label="旧书店打烊流程">
+    <div class="hero-top"><div class="hero-title">《旧书店打烊》</div><div class="hero-note">纸签 · 麻绳 · 木牌</div></div>
+    <div class="shop-sketch"><div class="shop-lines"></div><div class="lamp" aria-hidden="true"></div></div>
+    <div class="steps"><div class="step"><b>01</b>取书</div><div class="step"><b>02</b>夹签</div><div class="step"><b>03</b>系绳</div><div class="step"><b>04</b>待取</div><div class="step"><b>05</b>打烊</div></div>
+  </section>
+
+  <section class="card">
+    <h2>写下你的取书纸签</h2>
+    <p class="hint">姓名、手机号后四位和书名会保存在这台设备，刷新后仍可查到。</p>
+    <form id="bookingForm" novalidate>
+      <div class="grid">
+        <div class="field"><label for="name">取书人姓名</label><input id="name" name="name" autocomplete="name" maxlength="20" placeholder="例如：林岚"></div>
+        <div class="field"><label for="phone4">手机号后四位</label><input id="phone4" name="phone4" inputmode="numeric" maxlength="4" placeholder="1234"></div>
+        <div class="field full"><label for="book">想取的书</label><select id="book" name="book"><option value="">请选择书名</option><option>山海经</option><option>城南旧事</option><option>月亮与六便士</option><option>小王子</option></select></div>
+        <fieldset class="full" style="border:0;padding:0;margin:0"><legend class="legend">明日取书时段</legend><div class="slot-grid">
+          <div class="slot"><input id="slot-morning" type="radio" name="slot" value="九点" data-label="09:00–10:00"><label for="slot-morning">九点<small>09:00–10:00</small></label></div>
+          <div class="slot"><input id="slot-afternoon" type="radio" name="slot" value="午后" data-label="14:00–15:00"><label for="slot-afternoon">午后<small>14:00–15:00</small></label></div>
+          <div class="slot"><input id="slot-evening" type="radio" name="slot" value="傍晚" data-label="18:00–19:00"><label for="slot-evening">傍晚<small>18:00–19:00</small></label></div>
+        </div></fieldset>
+      </div>
+      <div id="error" class="error" role="alert"></div>
+      <div class="tag-preview" aria-live="polite"><div class="tag-copy"><div class="tag-kicker">纸签预览 · 会随填写更新</div><div id="tagMain" class="tag-main">等你写下名字</div><div id="tagMeta" class="tag-meta">书名和时段会落在这里</div></div><div class="tag-hole">夹<br>签</div></div>
+      <div class="cubby"><div class="cubby-icon" aria-hidden="true"></div><div class="cubby-copy"><strong>待取格木牌</strong><span id="cubbyText">现在是「待取」面，提交后会生成你的取书凭证。</span></div></div>
+      <div class="actions"><button class="submit" type="submit">生成取书凭证</button><button class="secondary" type="button" id="clearDraft">清空填写</button></div>
+    </form>
+  </section>
+
+  <section id="receipt" class="receipt hidden" aria-live="polite" tabindex="-1">
+    <h2>取书凭证已夹好</h2><div class="status">请在明日对应时段，向店员出示这张纸签。</div>
+    <div class="receipt-grid"><div class="receipt-item"><small>取书人</small><strong id="receiptName"></strong></div><div class="receipt-item"><small>书名</small><strong id="receiptBook"></strong></div><div class="receipt-item"><small>时段</small><strong id="receiptSlot"></strong></div><div class="receipt-item"><small>状态</small><strong>已放入待取格</strong></div></div>
+    <div id="receiptCode" class="code"></div><div class="status">刷新页面后，这张凭证仍会留在本机。相同姓名、手机号后四位和书名不能重复预约。</div>
+  </section>
+  <p class="foot">旧书店 · 明日九点开门 · 雨停在傍晚六点</p>
+</main>
+<script>
+(()=>{
+  const KEY='e219-old-bookshop-bookings-v1';
+  const $=s=>document.querySelector(s);
+  const form=$('#bookingForm'), error=$('#error'), receipt=$('#receipt');
+  const name=$('#name'), phone=$('#phone4'), book=$('#book'), tagMain=$('#tagMain'), tagMeta=$('#tagMeta'), cubbyText=$('#cubbyText');
+  const slotNodes=[...document.querySelectorAll('input[name=slot]')];
+  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
+  const write=v=>localStorage.setItem(KEY,JSON.stringify(v));
+  const cleanPhone=v=>String(v).replace(/\D/g,'').slice(-4);
+  const normalizeName=v=>String(v).trim().replace(/\s+/g,' ');
+  const selected=()=>slotNodes.find(x=>x.checked);
+  const updateTag=()=>{const n=normalizeName(name.value)||'等你写下名字';const b=book.value||'书名和时段会落在这里';const s=selected();tagMain.textContent=n;tagMeta.textContent=s?`${b} · ${s.value} ${s.dataset.label}`:b;cubbyText.textContent=s?`木牌将标记「有书」 · ${s.value} ${s.dataset.label}`:'现在是「待取」面，提交后会生成你的取书凭证。'};
+  const showReceipt=r=>{ $('#receiptName').textContent=r.name;$('#receiptBook').textContent=r.book;$('#receiptSlot').textContent=`${r.slot} ${r.time}`;$('#receiptCode').textContent=r.code;receipt.classList.remove('hidden');receipt.focus({preventScroll:false}); };
+  const code=()=>{const d=new Date();const stamp=String(d.getFullYear()).slice(-2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const rand=Math.floor(1000+Math.random()*9000);return `YS-${stamp}-${rand}`};
+  [name,phone,book,...slotNodes].forEach(el=>el.addEventListener('input',updateTag));
+  $('#clearDraft').addEventListener('click',()=>{form.reset();error.textContent='';updateTag();name.focus()});
+  form.addEventListener('submit',e=>{e.preventDefault();error.textContent='';const n=normalizeName(name.value),p=cleanPhone(phone.value),b=book.value,s=selected();
+    if(!n){error.textContent='请先写下取书人的姓名';name.focus();return} if(!/^\d{4}$/.test(p)){error.textContent='手机号后四位需要是 4 位数字';phone.focus();return} if(!b){error.textContent='请选择想取的书';book.focus();return} if(!s){error.textContent='请选择明日取书时段';slotNodes[0].focus();return}
+    const records=read();const dup=records.find(r=>r.name===n&&r.phone4===p&&r.book===b);if(dup){error.textContent=`这位取书人已经预约过《${b}》，同一人同一本书不能重复预约。`;showReceipt(dup);return}
+    const r={name:n,phone4:p,book:b,slot:s.value,time:s.dataset.label,code:code(),createdAt:new Date().toISOString()};records.push(r);write(records);showReceipt(r);error.textContent='';
+  });
+  const records=read();if(records.length){showReceipt(records[records.length-1])}updateTag();
+})();
+</script>
+</body>
+</html>
