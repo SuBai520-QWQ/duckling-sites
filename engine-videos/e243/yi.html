@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2029">
+<title>糖画摊 · 明日预订</title>
+<style>
+:root {
+  color-scheme: dark;
+  --night: #0d2029;
+  --moon: #e1f2fa;
+  --sugar: #ffbd74;
+  --serif: "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+}
+* {box-sizing: border-box}
+body {
+  margin: 0;
+  color: var(--moon);
+  background: #081820;
+  font: 16px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+main {
+  width: min(100%,520px);
+  min-height: 100svh;
+  margin: auto;
+  background: var(--night);
+  padding-bottom: max(24px,env(safe-area-inset-bottom));
+}
+header {position:relative; isolation:isolate}
+canvas {width:100%; display:block}
+h1 {
+  position:absolute;
+  top:22%;
+  left:7%;
+  margin:0;
+  color:#ffdda7;
+  font: 600 clamp(34px,10.2vw,53px)/1.4 var(--serif);
+  letter-spacing:.09em;
+  text-shadow:0 2px 10px #06151c;
+}
+h1 small {display:block;font:500 .44em/2 var(--serif);letter-spacing:.3em;color:var(--moon)}
+form,section,footer {margin-inline:7%}
+fieldset {padding:0; border:0; min-width:0; margin:0 0 24px}
+legend {padding:0; width:100%; margin-bottom:12px}
+legend time {float:right;color:#add0d8;font-size:.94rem}
+.choices {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choices label {position:relative;cursor:pointer}
+.choices input {position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choices span, #guest {
+  display:block;
+  width:100%;
+  border:1px solid #53717a;
+  border-radius:7px;
+  background:#142e38;
+  color:var(--moon);
+}
+.choices span {text-align:center; font:600 clamp(18px,5.2vw,23px)/54px var(--serif)}
+.choices input:checked + span {
+  color:#ffcf8b;
+  border-color:var(--sugar);
+  background:radial-gradient(ellipse at bottom,#80502e99,#43312488);
+  box-shadow:inset 0 -3px var(--sugar);
+}
+:focus-visible, .choices input:focus-visible + span {outline:3px solid #99d7f2;outline-offset:3px}
+#guest {font:inherit;margin-top:10px;padding:14px 16px}
+#guest::placeholder {color:#9ab4bc}
+#error {margin:4px 0;min-height:24px;font-size:.9rem;color:#ffb38b}
+button {
+  border:0;
+  border-radius:7px;
+  padding:16px;
+  font:700 18px/1.4 var(--serif);
+  letter-spacing:.12em;
+  background:linear-gradient(110deg,#ffcf8a,#f5a55e);
+  color:#311e10;
+  width:100%;
+  cursor:pointer;
+}
+button:active {transform:translateY(1px)}
+button:disabled {opacity:.6}
+footer {margin-top:17px; text-align:center; color:#9fbdc6;font-size:13px}
+#ticket {
+  background:linear-gradient(116deg,#faead0,#f1d5a6);
+  color:#382212;
+  padding:24px 7%;
+  border-radius:4px;
+  position:relative;
+}
+h2 {margin:0; font:600 24px/1.6 var(--serif)}
+#ticket time {font:700 clamp(34px,9vw,44px)/1.5 var(--serif)}
+#ticket p {margin:14px 0 0;overflow-wrap:anywhere}
+#ticket svg {width:26%;float:right;margin-top:8px}
+#ticket .stub {margin-top:20px;padding-top:18px;border-top:1px dashed #b6885d;font-size:.9rem}
+#number {float:right;font-weight:600;letter-spacing:.12em}
+@media(min-width:600px) {body {padding-block:3vh} main {min-height:auto;box-shadow:0 20px 75px #020f17}}
+@media(max-height:700px) {fieldset {margin-bottom:14px} footer {margin-top:10px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <canvas id="street" width="1040" height="654" role="img" aria-label="湿石板上，糖画车的木轮旁漾着炉火的倒影"></canvas>
+    <h1>糖画摊<small id="heading">明日预订</small></h1>
+  </header>
+  <form id="booking" novalidate>
+    <fieldset>
+      <legend>到摊时间 <time id="day"></time></legend>
+      <div class="choices">
+        <label><input type="radio" name="slot" value="17:00" required><span>17:00</span></label>
+        <label><input type="radio" name="slot" value="18:30"><span>18:30</span></label>
+        <label><input type="radio" name="slot" value="20:00"><span>20:00</span></label>
+      </div>
+    </fieldset>
+    <label for="guest">姓名</label>
+    <input id="guest" name="guest" autocomplete="name" placeholder="请输入姓名" maxlength="24" required>
+    <p id="error" role="alert"></p>
+    <button type="submit">生成预订凭证</button>
+  </form>
+  <section id="ticket" tabindex="-1" hidden aria-labelledby="receipt">
+    <svg viewBox="0 0 112 110" fill="none" stroke="#ac5617" stroke-linecap="round" stroke-width="2.8" aria-hidden="true">
+      <g transform="rotate(14 56 50)">
+        <path d="M56 52V110M55 35Q47 9 40 20M57 35Q64 8 73 18"/>
+        <g id="wing">
+          <path d="M55 50C48 19 1 6 6 22Q8 47 31 48C-2 59 32 100 55 53Q44 78 28 66Q20 56 43 49Q20 51 12 25Q37 29 55 50L26 37M51 51L34 60"/>
+          <path stroke="#dc932b" d="M49 43Q33 22 12 22M24 66Q34 78 52 54"/>
+        </g>
+        <use href="#wing" transform="translate(112 0) scale(-1 1)"/>
+        <path stroke-width="5" d="M56 35V65"/>
+      </g>
+    </svg>
+    <h2 id="receipt">预订凭证</h2>
+    <p id="dateText"></p>
+    <time id="when"></time>
+    <p>姓名　<strong id="owner"></strong></p>
+    <div class="stub">凭证号 <span id="number"></span></div>
+  </section>
+  <footer id="note">本浏览器每天限约一张，凭证仅保存在本机。<br>本页为体验预订，不向摊主发送订单。</footer>
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const form = get("booking");
+const slots = ["17:00","18:30","20:00"];
+const prefix = "sugar-night-243/";
+const pad = n => String(n).padStart(2,"0");
+
+function dateKey(d) {
+  return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join("-");
+}
+function tomorrow() {
+  const t = new Date();
+  return dateKey(new Date(t.getFullYear(),t.getMonth(),t.getDate()+1,12));
+}
+function pretty(key) {
+  const d = new Date(key+"T12:00:00");
+  return (d.getMonth()+1)+"月"+d.getDate()+"日　周"+"日一二三四五六"[d.getDay()];
+}
+function show(t) {
+  get("heading").textContent = "明日见";
+  get("dateText").textContent = pretty(t.day);
+  get("when").dateTime = t.day+"T"+t.slot;
+  get("when").textContent = t.slot;
+  get("number").textContent = t.id;
+  get("owner").textContent = t.name;
+  get("error").textContent = "";
+  get("ticket").hidden = false;
+  form.hidden = true;
+  get("note").textContent = "已保存在本浏览器。体验凭证不产生实际订单。";
+}
+function fail(message,field) {
+  get("error").textContent = message;
+  field?.focus();
+}
+function read(day) {
+  const raw = localStorage.getItem(prefix+day);
+  if (raw === null) return null;
+  const t = JSON.parse(raw);
+  if (t.day!==day || typeof t.name!=="string" || !t.name.trim() || t.name.length>24 ||
+      !slots.includes(t.slot) || typeof t.id!=="string" || !/^TH-[0-9A-F]{8}$/.test(t.id)) {
+    throw new Error("凭证数据无法核对");
+  }
+  return t;
+}
+const unavailable = "无法读写凭证。请允许本站保存数据后刷新。";
+function restore() {
+  const key = tomorrow();
+  get("day").dateTime = key;
+  get("day").textContent = pretty(key);
+  try {
+    const t = read(key);
+    if (t) show(t);
+    else {
+      form.hidden = false;
+      get("heading").textContent = "明日预订";
+      get("ticket").hidden = true;
+      get("note").textContent = "本浏览器每个到摊日期限一张。体验凭证仅保存在本机，不产生实际订单。";
+    }
+  } catch {fail(unavailable)}
+}
+let busy = false;
+form.addEventListener("input",()=>get("error").textContent="");
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if (busy) return;
+  const day = tomorrow();
+  if (day!==get("day").dateTime) {
+    restore();
+    return fail("日期已更新，请确认到摊日期后重试。");
+  }
+  const slot = form.elements.slot.value;
+  const name = get("guest").value.trim();
+  if (!slots.includes(slot)) return fail("请选择到摊时间。",form.elements.slot[0]);
+  if (!name || name.length>24) return fail("请填写姓名，最多 24 个字符。",get("guest"));
+  busy = true;
+  form.querySelector("button").disabled = true;
+  function issue() {
+    if (tomorrow()!==day) {
+      restore();
+      return fail("日期已更新，请确认后重试。");
+    }
+    let ticket = read(day);
+    if (!ticket) {
+      const id = "TH-"+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,"0").toUpperCase();
+      localStorage.setItem(prefix+day,JSON.stringify({day,slot,name,id}));
+      ticket = read(day);
+      if (!ticket) throw new Error("写入未生效");
+    }
+    show(ticket);
+    get("ticket").focus();
+  }
+  try {
+    if (navigator.locks) await navigator.locks.request(prefix+day,issue);
+    else issue();
+  } catch {fail(unavailable)}
+  finally {
+    busy = false;
+    form.querySelector("button").disabled = false;
+  }
+});
+window.addEventListener("storage",event=>{
+  if (event.key===prefix+tomorrow() || event.key===null) restore();
+});
+window.addEventListener("pageshow",restore);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)restore()});
+restore();
+</script>
+<script>
+// A cut through the cart at axle height. The same paint is sampled below the waterline.
+function paintStreet() {
+  const canvas = document.getElementById("street");
+  const c = canvas.getContext("2d",{willReadFrequently:true});
+  let seed = 413;
+  const rand = ()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
+  const tau = Math.PI*2;
+  function stroke(x,y,u,v,w,col,a=1) {
+    c.globalAlpha=a;
+    c.strokeStyle=col;
+    c.lineWidth=w;
+    c.beginPath();
+    c.moveTo(x,y);
+    c.lineTo(u,v);
+    c.stroke();
+    c.globalAlpha=1;
+  }
+  function glow(x,y,r,col,power) {
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,col);
+    g.addColorStop(1,col+"00");
+    c.fillStyle=g;
+    c.globalAlpha=power;
+    c.fillRect(x-r,y-r,2*r,2*r);
+    c.globalAlpha=1;
+  }
+  c.fillStyle="#102430";
+  c.fillRect(0,0,1040,654);
+  glow(524,302,450,"#6095a0",.84);
+  for(let i=0;i<5200;i++) {
+    const x=rand()*1040,y=rand()*426;
+    stroke(x,y,x+rand()*12-6,y-rand()*134,rand()*14,rand()>.5?"#06344b":"#86aab3",rand()*.11);
+  }
+  for(let i=0;i<30;i++)glow(420+rand()*200,268+rand()*53,rand()*24,"#ffcc8b",rand()*.8);
+  for(let i=0;i<6;i++) {
+    const y=46*i;
+    stroke(485,y,1080,y,45,"#291f1f");
+    for(let j=0;j<130;j++) {
+      const x=490+rand()*580,h=y-22+rand()*44;
+      stroke(x,h,x+rand()*138,h+rand()*4-2,rand()*5,rand()>.5?"#a76d48":"#110e16",rand()*.43);
+    }
+    stroke(488,y-21,1060,y-21,2,"#cf9675",.52);
+  }
+  glow(960,142,234,"#ff6b22",.57);
+  c.fillStyle="#170f10";
+  c.beginPath();
+  c.roundRect(879,110,148,93,17);
+  c.fill();
+  for(let i=0;i<380;i++) {
+    const x=886+rand()*131, y=126+Math.pow(rand(),.4)*65;
+    glow(x,y,rand()*21,i%3?"#ec3409":"#ffac31",.77);
+    stroke(x,y,x+rand()*14,y-rand()*8,rand()*6,i%4?"#641908":"#ffea85",.97);
+  }
+  for(let i=885;i<1028;i+=24) stroke(i,110,i+4,200,7,"#321611",.9);
+  glow(940,172,135,"#ff8c1b",.29);
+  c.save();
+  c.translate(685,246);
+  for(let i=0;i<16;i++) {
+    c.rotate(tau/16);
+    stroke(0,0,0,165,13,"#12171c");
+    stroke(4,5,5,165,3,i<8?"#916045":"#475860");
+    for(let j=0;j<35;j++) {
+      const y=rand()*135;
+      stroke(rand()*11-6,y,1,y+rand()*25,1,"#dba578",rand()*.33);
+    }
+  }
+  for(const [r,w,col] of [[164,36,"#0b1016"],[160,23,"#55392c"],[153,3,"#b67951"],[175,5,"#495d65"],[42,19,"#0e1518"],[32,20,"#624433"],[20,15,"#17191d"],[10,8,"#b68956"]]) {
+    c.beginPath();
+    c.arc(0,0,r,0,tau);
+    c.strokeStyle=col;
+    c.lineWidth=w;
+    c.stroke();
+    for(let i=0;i<330;i++) {
+      const a=rand()*tau;
+      c.beginPath();
+      c.arc(0,0,r+(rand()-.5)*w,a,a+rand()*.14);
+      c.lineWidth=rand()*3;
+      c.strokeStyle=i%3?"#0d101455":Math.cos(a)>.5?"#ffac6977":"#b1d8eb33";
+      c.stroke();
+    }
+  }
+  c.restore();
+  glow(845,224,110,"#ff7822",.31);
+  const bank=428;
+  const original=c.getImageData(0,0,1040,bank).data;
+  for(let y=bank;y<654;y++) {
+    const d=y-bank, current=Math.sin(d*.26)*7+rand()*11;
+    for(let x=0;x<1040;) {
+      const w=1+Math.floor(rand()*31);
+      const wave=Math.sin(Math.hypot(x-672,d*4)*.068);
+      const u=Math.max(0,Math.min(1039,Math.floor(x+current+wave*17)));
+      const v=Math.min(bank-1,Math.floor(bank-d*1.57+wave*13+rand()*9));
+      const k=4*(1040*v+u);
+      stroke(x,y,x+w,y,1.6,`rgb(${original[k]},${original[k+1]},${original[k+2]})`,.45+rand()*.55);
+      x+=w;
+    }
+  }
+  for(let i=0;i<1200;i++) {
+    const x=rand()*1040, y=bank+rand()*183;
+    stroke(x,y,x+rand()*87,y+rand()*3,rand()*3,x>860?"#f89349":"#9bcedb",rand()*.31);
+  }
+  const shade=c.createLinearGradient(0,0,629,0);
+  shade.addColorStop(0,"#071b27eb");
+  shade.addColorStop(.49,"#091c28c7");
+  shade.addColorStop(1,"#07162200");
+  c.fillStyle=shade;
+  c.fillRect(0,0,1040,654);
+  const end=c.createLinearGradient(0,434,0,652);
+  end.addColorStop(0,"#0d202900");
+  end.addColorStop(.63,"#0d202949");
+  end.addColorStop(1,"#0d2029");
+  c.fillStyle=end;
+  c.fillRect(0,433,1040,221);
+}
+paintStreet();
+</script>
+</body>
+</html>
