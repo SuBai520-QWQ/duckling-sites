@@ -1,0 +1,1 @@
+"use strict";(self.rspackChunknewapi_web=self.rspackChunknewapi_web||[]).push([[25302],{90114(a,n,i){var s=i(22990);async function t(){return(await s.FH.get("/api/subscription/admin/plans")).data}async function e(){return(await s.FH.get("/api/subscription/self")).data}i.d(n,{getAdminPlans:()=>t,getSelfSubscriptionFull:()=>e})}}]);
